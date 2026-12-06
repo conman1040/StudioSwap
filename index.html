@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131313">
+<meta name="robots" content="noindex">
+<title>Studio Swap for TIDAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and exact, a studio tool you can trust with your playlists
+   IDEA: an engineer's track sheet, every song logged from stage take to studio master
+   PICTURE: the working list itself; a header strip showing Live take -> Album, Hi-Res
+   COLOUR: white and ink, vermilion for live takes, cobalt for studio masters
+   TYPE: Archivo expanded for titles, Inter for reading. LAYOUT: one column, sticky action bar */
+:root{--bg:#fff;--ink:#141414;--mute:#5b5e66;--line:#e2e3e7;--panel:#f3f4f6;--live:#d93a17;--live-bg:#fff0ea;--st:#2140e0;--st-bg:#edf0ff;--warn:#8a5600;--warn-bg:#fff5e0;--band:#131313}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1012;--ink:#f1f1f2;--mute:#a4a7af;--line:#2a2c31;--panel:#18191d;--live:#ff7552;--live-bg:#341a13;--st:#8b99ff;--st-bg:#1a1f3d;--warn:#f2c46b;--warn-bg:#33270f;--band:#08090a}}
+:root[data-theme=dark]{--bg:#0f1012;--ink:#f1f1f2;--mute:#a4a7af;--line:#2a2c31;--panel:#18191d;--live:#ff7552;--live-bg:#341a13;--st:#8b99ff;--st-bg:#1a1f3d;--warn:#f2c46b;--warn-bg:#33270f;--band:#08090a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;color-scheme:light dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:118%;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:23px;font-weight:750}h3{font-size:19px;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
+a{color:var(--st)}code{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--st);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#f4f4f5;position:relative;overflow:hidden;padding:calc(22px + env(safe-area-inset-top)) 0 24px}
+.top .wrap{position:relative;z-index:1}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand h1{font-size:clamp(30px,8.4vw,46px);font-weight:800;letter-spacing:-.01em}
+.mark{width:40px;height:40px;flex:none}
+.tagline{margin:12px 0 0;color:#c9cad0;max-width:34ch;font-size:16px}
+.acct{font-size:14px;color:#c9cad0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.acct b{color:#fff;font-weight:600}
+.acct button{background:none;border:1px solid #3a3c42;color:#f4f4f5;border-radius:999px;min-height:36px;padding:0 14px;font-size:14px;cursor:pointer}
+.strip{display:flex;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill.l{border:1.5px solid #ff7552;color:#ffb39f}.pill.l i{width:9px;height:9px;border-radius:50%;background:#ff5a33;box-shadow:0 0 0 4px rgba(255,90,51,.22)}
+.pill.s{background:#2f4cff;color:#fff}
+.strip svg{width:34px;height:14px;flex:none}
+.disc{position:absolute;right:-110px;top:-70px;width:300px;height:300px;opacity:.95;pointer-events:none}
+body.compact .tagline,body.compact .strip{display:none}
+body.compact .top{padding-bottom:18px}
+body.compact .brand h1{font-size:clamp(26px,7vw,36px)}
+@media (max-width:520px){.disc{right:-150px;top:-96px;width:260px;height:260px;opacity:.6}}
+</style>
+<header class="top">
+  <svg class="disc" viewBox="0 0 300 300" aria-hidden="true">
+    <defs><radialGradient id="gl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#3b3d44"/><stop offset=".55" stop-color="#1b1c20"/><stop offset="1" stop-color="#111214"/></radialGradient></defs>
+    <circle cx="150" cy="150" r="148" fill="url(#gl)"/>
+    <g fill="none" stroke="#2c2e34" stroke-width="1.2"><circle cx="150" cy="150" r="136"/><circle cx="150" cy="150" r="124"/><circle cx="150" cy="150" r="112"/><circle cx="150" cy="150" r="100"/><circle cx="150" cy="150" r="88"/><circle cx="150" cy="150" r="76"/><circle cx="150" cy="150" r="64"/></g>
+    <path d="M60 70 A130 130 0 0 1 150 22" stroke="#5b5e68" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+    <circle cx="150" cy="150" r="46" fill="#2f4cff"/><circle cx="150" cy="150" r="46" fill="none" stroke="#5f77ff" stroke-width="2"/>
+    <circle cx="150" cy="150" r="5" fill="#131313"/>
+  </svg>
+  <div class="wrap">
+    <div class="brandrow">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#1f2025" stroke="#3a3c42"/><circle cx="20" cy="20" r="13" fill="none" stroke="#3a3c42"/><circle cx="20" cy="20" r="7" fill="#2f4cff"/><circle cx="31" cy="9" r="4.5" fill="#ff5a33"/></svg>
+        <h1>Studio Swap</h1>
+      </div>
+      <div class="acct" id="acct" hidden><span>Signed in as <b id="acctName"></b></span><button id="signout" type="button">Sign out</button></div>
+    </div>
+    <p class="tagline">Replaces live recordings in your TIDAL playlists with the album versions, and upgrades tracks to the best quality TIDAL has.</p>
+    <div class="strip" aria-hidden="true">
+      <span class="pill l"><i></i>Live take</span>
+      <svg viewBox="0 0 34 14"><path d="M1 7h29M24 1.5 31 7l-7 5.5" fill="none" stroke="#8d9099" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="pill s">Album · Hi-Res</span>
+    </div>
+  </div>
+</header>
+
+<style>
+main{display:block}
+.sec{padding:30px 0;border-bottom:1px solid var(--line)}
+.sec:last-of-type{border-bottom:0}
+.lead{color:var(--mute);margin:8px 0 0;max-width:60ch}
+.fld{display:block;margin-top:20px}
+.fld>span,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+input[type=text],input[type=search],textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+textarea{resize:vertical;line-height:1.45}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
+.copyrow{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 10px 10px 14px}
+.copyrow code{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:600;font-size:16px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.primary{background:var(--st);color:#fff}
+:root:not([data-theme=light]) .btn.primary{color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{background:#3b57ff}}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:15px}
+.btn.wide{width:100%;margin-top:22px}
+.btn:disabled{opacity:.45;cursor:default}
+.linkbtn{background:none;border:0;color:var(--st);font-weight:600;padding:10px 4px;min-height:44px;cursor:pointer;font-size:15px}
+.msg{min-height:1px;margin:12px 0 0;font-size:15px}
+.msg.err{color:var(--live)}.msg.ok{color:var(--st)}
+.notes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:15px}
+.notes li{padding-left:22px;position:relative;overflow-wrap:anywhere}
+.notes li::before{content:"";position:absolute;left:4px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--st)}
+.notes li.bad{color:var(--live)}.notes li.bad::before{background:var(--live)}
+.help{margin-top:16px;border-top:1px solid var(--line)}
+.help summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px;list-style-position:outside}
+.help ol{margin:0 0 12px;padding-left:22px;display:grid;gap:8px}
+.help p{margin:0 0 10px;color:var(--mute)}
+.help .btn{margin-top:10px}
+.hint{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:8px}
+.fld>label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.copyrow input{flex:1;border:0;background:transparent;padding:6px 0;min-height:40px;font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.copyrow input:focus-visible{outline:none}.copyrow:focus-within{box-shadow:0 0 0 3px var(--st)}
+.copyrow.sm{margin-top:12px}
+.linkbtn.inl{padding:0;min-height:0;font-size:14px}
+.perm{border:0;margin:22px 0 0;padding:0}.perm legend{font-weight:600;font-size:15px;padding:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:8px;margin-top:12px}
+.pchip{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:56px}
+.pchip code{font-size:14px;display:block}.pchip small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.pchip input:disabled+.box{opacity:.55}
+.echo{background:var(--panel);padding:1px 6px;border-radius:6px}
+.help ol b{font-weight:600}
+.note{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15px;color:var(--mute);margin-top:18px}
+</style>
+<main>
+<section class="sec" id="vSetup" hidden>
+  <div class="wrap">
+    <h2>Connect your TIDAL account</h2>
+    <p class="lead">TIDAL lets personal tools edit your playlists once you register a free developer app. It takes a few minutes, once. Nothing changes in your playlists until you review the swaps and tap Apply.</p>
+    <label class="fld"><span>TIDAL Client ID</span><input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Client ID"></label>
+    <div class="fld"><label for="ruri">Redirect address</label>
+      <div class="copyrow"><input type="text" id="ruri" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><button class="btn ghost sm" id="copyRuri" type="button">Copy</button></div>
+      <small class="hint">Must match a redirect URI in your TIDAL app character for character, including https:// and the slash at the end. <button class="linkbtn inl" id="resetRuri" type="button">Reset to this page</button></small>
+    </div>
+    <fieldset class="perm">
+      <legend>Permissions to ask TIDAL for</legend>
+      <small class="hint">Every one ticked here must also be turned on in your TIDAL app's scopes, or TIDAL shows “Something went wrong” (11102).</small>
+      <div class="pgrid">
+        <label class="pchip"><input type="checkbox" class="vis" checked disabled><span class="box" aria-hidden="true"></span><span><code>playlists.read</code><small>Read your playlists · required</small></span></label>
+        <label class="pchip"><input type="checkbox" class="vis" checked disabled><span class="box" aria-hidden="true"></span><span><code>playlists.write</code><small>Edit your playlists · required</small></span></label>
+        <label class="pchip"><input type="checkbox" class="vis" id="scSearch"><span class="box" aria-hidden="true"></span><span><code>search.read</code><small>Find studio versions · strongly recommended</small></span></label>
+        <label class="pchip"><input type="checkbox" class="vis" id="scUser"><span class="box" aria-hidden="true"></span><span><code>user.read</code><small>Your name and country · optional</small></span></label>
+      </div>
+      <div class="copyrow sm"><code id="scopeTxt"></code><button class="btn ghost sm" id="copyScopes" type="button">Copy</button></div>
+    </fieldset>
+    <button class="btn primary wide" id="signin" type="button">Sign in with TIDAL</button>
+    <p class="msg" id="setupMsg" role="status" aria-live="polite"></p>
+    <details class="help" id="help11102">
+      <summary>TIDAL says “Something went wrong” (11102)?</summary>
+      <p>That screen means TIDAL didn't accept the sign-in request for your app. Open your app on developer.tidal.com and check:</p>
+      <ol>
+        <li><b>Redirect URIs</b> contains exactly <code class="echo" id="echoRuri"></code>. A missing slash at the end, http instead of https, or a different capital letter all count as different. Save after editing.</li>
+        <li><b>Scopes</b> include every permission ticked above: <code class="echo" id="echoScopes"></code>. If you can't turn one on, untick it here.</li>
+        <li><b>Client ID</b> above is that app's Client ID (not the Client Secret, and not from a different app): <code class="echo" id="echoCid"></code></li>
+      </ol>
+      <p>After saving changes in the dashboard, wait a minute, then tap Sign in with TIDAL again.</p>
+    </details>
+    <details class="help">
+      <summary>How to get a Client ID</summary>
+      <ol>
+        <li>Open <a href="https://developer.tidal.com" rel="noopener">developer.tidal.com</a> and sign in with your TIDAL account.</li>
+        <li>Open the Dashboard and create a new app. Any name works, for example Studio Swap.</li>
+        <li>In the app's settings, add the redirect address shown above as a redirect URI, exactly as written, and save.</li>
+        <li>In the app's scopes, turn on every permission ticked above.</li>
+        <li>Copy the Client ID and paste it above. You don't need the Client Secret.</li>
+      </ol>
+    </details>
+    <details class="help">
+      <summary>Sign-in didn't come back to this page?</summary>
+      <p>After approving in TIDAL, copy the whole address from your browser's address bar, paste it here and tap Finish.</p>
+      <textarea id="manualUrl" rows="3" placeholder="https://…?code=…&amp;state=…"></textarea>
+      <button class="btn ghost" id="manualGo" type="button">Finish sign-in</button>
+    </details>
+    <p class="note" id="httpsNote" hidden>This page needs to be opened from an https address (for example GitHub Pages) for TIDAL sign-in to work.</p>
+    <button class="linkbtn" id="demoBtn" type="button">See example results first</button>
+  </div>
+</section>
+
+<style>
+.headrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.count{color:var(--mute);font-size:15px}
+.add{margin-top:20px;background:var(--panel);border-radius:16px;padding:16px}
+.add .btn{margin-top:12px}
+.sugg{margin-top:14px}
+.sugg p{margin:0 0 8px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-size:15px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tools{display:flex;gap:6px;align-items:center;margin-top:22px}
+.tools input{flex:1}
+.plist{list-style:none;margin:10px 0 0;padding:0}
+.pl{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 14px;align-items:center;padding:13px 2px;border-bottom:1px solid var(--line);cursor:pointer;min-height:60px;position:relative}
+.pl .pn{font-weight:600;overflow-wrap:anywhere}
+.pl .pm{grid-column:2;color:var(--mute);font-size:14px}
+.pl .box{grid-row:span 2}
+.empty{color:var(--mute);padding:18px 2px}
+.vis{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.box{width:26px;height:26px;border:2px solid var(--mute);border-radius:8px;display:grid;place-items:center;background:var(--bg);transition:background .15s,border-color .15s}
+.box::after{content:"";width:7px;height:13px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+input:checked+.box{background:var(--st);border-color:var(--st)}
+input:checked+.box::after{opacity:1}
+input:focus-visible+.box{outline:3px solid var(--st);outline-offset:2px}
+.badge{display:inline-block;font-size:13px;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+</style>
+<section class="sec" id="vPick" hidden>
+  <div class="wrap">
+    <div class="headrow"><h2>Pick playlists to fix</h2><span class="count" id="pickCount"></span></div>
+    <div class="add">
+      <label class="lbl" for="addBox">Paste playlist links or titles, one per line</label>
+      <textarea id="addBox" rows="3" placeholder="https://tidal.com/playlist/…&#10;Road trip"></textarea>
+      <button class="btn ghost" id="addGo" type="button">Add to the list</button>
+      <ul class="notes" id="addMsg" role="status" aria-live="polite"></ul>
+      <div class="sugg" id="sugg"></div>
+    </div>
+    <div class="tools">
+      <input type="search" id="filter" placeholder="Filter your playlists" aria-label="Filter your playlists">
+      <button class="linkbtn" id="selAll" type="button">All</button>
+      <button class="linkbtn" id="selNone" type="button">None</button>
+    </div>
+    <ul class="plist" id="plist"><li class="empty">Loading your playlists…</li></ul>
+  </div>
+</section>
+
+<style>
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.opt b{font-weight:600}.opt small{grid-column:1;color:var(--mute);font-size:14px;line-height:1.45}
+.opt .sw{grid-row:1/span 2;grid-column:2}
+.sw{width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;transition:background .15s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}
+input:checked+.sw{background:var(--st)}input:checked+.sw::after{transform:translateX(20px)}
+input:focus-visible+.sw{outline:3px solid var(--st);outline-offset:2px}
+.opt.sub{padding-left:18px;border-left:3px solid var(--line)}
+fieldset{border:0;margin:22px 0 0;padding:0}
+.yrs{padding:18px 0 8px;border-bottom:1px solid var(--line)}
+.yrhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.yrhead b{font-weight:600}
+.yrout{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:24px;color:var(--st);font-variant-numeric:tabular-nums;white-space:nowrap}
+.yrs>small{display:block;color:var(--mute);font-size:14px;line-height:1.45;margin-top:4px}
+.dual{position:relative;height:48px;margin:12px 0 0}
+.rail{position:absolute;left:15px;right:15px;top:21px;height:6px;border-radius:99px;background:var(--line)}
+.rail i{position:absolute;top:0;bottom:0;background:var(--st);border-radius:99px}
+.dual input{position:absolute;left:0;top:0;width:100%;height:48px;margin:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none;outline:none}
+.dual input::-webkit-slider-runnable-track{background:transparent;height:48px;border:0}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--st);margin-top:9px;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:grab}
+.dual input::-moz-range-track{background:transparent;border:0}
+.dual input::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--st);cursor:grab}
+.dual input:focus-visible::-webkit-slider-thumb{outline:3px solid var(--st);outline-offset:2px}
+.dual input:focus-visible::-moz-range-thumb{outline:3px solid var(--st);outline-offset:2px}
+.ticks{position:relative;height:18px;margin:0 0 4px}
+.ticks span{position:absolute;top:0;transform:translateX(-50%);font:500 13px/1 Inter,system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.ticks span::before{content:"";position:absolute;left:50%;top:-8px;width:1px;height:5px;background:var(--mute);opacity:.6}
+.ticks span:first-child{transform:translateX(-15px)}.ticks span:first-child::before{left:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:12px}
+.step{display:grid;grid-template-columns:54px 48px minmax(0,1fr) 48px;align-items:center;gap:6px;background:var(--panel);border-radius:14px;padding:6px}
+.step .sl{font-weight:600;font-size:15px;padding-left:8px}
+.sb{height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font:600 24px/1 Inter,system-ui,sans-serif;color:var(--ink);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.sb:disabled{opacity:.35;cursor:default}
+.step input{width:100%;min-height:48px;text-align:center;font:800 22px/1 Archivo,Inter,sans-serif;font-stretch:112%;font-variant-numeric:tabular-nums;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 4px;-moz-appearance:textfield}
+.step input::-webkit-outer-spin-button,.step input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.yrs .linkbtn{padding-left:0}
+legend{font-weight:600;margin-bottom:10px;padding:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg label{position:relative;display:block;cursor:pointer}
+.seg span{display:block;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;height:100%}
+.seg span b{display:block;font-weight:600}.seg span small{color:var(--mute);font-size:14px;line-height:1.4;display:block;margin-top:2px}
+.seg input:checked+span{border-color:var(--st);background:var(--st-bg);box-shadow:inset 0 0 0 1px var(--st)}
+.seg input:focus-visible+span{outline:3px solid var(--st);outline-offset:2px}
+@media (max-width:420px){.seg{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="vOpts" hidden>
+  <div class="wrap">
+    <h2>What to fix</h2>
+    <label class="opt"><b>Swap live versions for album versions</b><small>Finds the studio recording of each live track, favouring the original album over compilations and singles.</small><input type="checkbox" class="vis" id="oLive" role="switch"><span class="sw" aria-hidden="true"></span></label>
+    <label class="opt"><b>Swap re-recordings for the original</b><small>If the same artist recorded a song more than once, uses the first recording inside your years instead of a later remake.</small><input type="checkbox" class="vis" id="oOrig" role="switch"><span class="sw" aria-hidden="true"></span></label>
+    <div class="yrs">
+      <div class="yrhead"><b id="yrLbl">Recording years</b><span class="yrout" id="yrOut" aria-live="polite"></span></div>
+      <small>Every swap uses a version first released in these years. Songs with no version inside them are flagged so you can remove them.</small>
+      <div class="dual" id="dual">
+        <div class="rail"><i id="yrFill"></i></div>
+        <input type="range" id="yrFrom" min="1940" max="2026" step="1" aria-label="Earliest year" aria-describedby="yrOut">
+        <input type="range" id="yrTo" min="1940" max="2026" step="1" aria-label="Latest year" aria-describedby="yrOut">
+      </div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="steps">
+        <div class="step"><span class="sl">From</span><button type="button" class="sb" data-k="from" data-d="-1" aria-label="From: one year earlier">−</button><input type="number" id="yrFromN" inputmode="numeric" step="1" aria-label="From year"><button type="button" class="sb" data-k="from" data-d="1" aria-label="From: one year later">+</button></div>
+        <div class="step"><span class="sl">To</span><button type="button" class="sb" data-k="to" data-d="-1" aria-label="To: one year earlier">−</button><input type="number" id="yrToN" inputmode="numeric" step="1" aria-label="To year"><button type="button" class="sb" data-k="to" data-d="1" aria-label="To: one year later">+</button></div>
+      </div>
+      <button class="linkbtn" id="yrAny" type="button">Any year</button>
+    </div>
+    <label class="opt"><b>Upgrade to the best quality</b><small>Swaps tracks for a Hi-Res or Lossless copy of the same recording when TIDAL has one.</small><input type="checkbox" class="vis" id="oRes" role="switch"><span class="sw" aria-hidden="true"></span></label>
+    <label class="opt sub" id="oRemRow"><b>Also consider remastered releases</b><small>Looks wider for a Hi-Res release of the same song. Slower, and these are left for you to tick.</small><input type="checkbox" class="vis" id="oRem" role="switch"><span class="sw" aria-hidden="true"></span></label>
+    <fieldset>
+      <legend>How to save the changes</legend>
+      <div class="seg">
+        <label><input type="radio" class="vis" name="mode" value="inplace" id="mIn"><span><b>Edit my playlists</b><small>Swaps tracks in place and keeps the order.</small></span></label>
+        <label><input type="radio" class="vis" name="mode" value="copy" id="mCopy"><span><b>Save fixed copies</b><small>Leaves the originals alone.</small></span></label>
+      </div>
+    </fieldset>
+    <label class="opt" id="oBackRow"><b>Back up each playlist first</b><small>Saves an unlisted copy of the original, so you can always go back.</small><input type="checkbox" class="vis" id="oBack" role="switch"><span class="sw" aria-hidden="true"></span></label>
+    <p class="note">Playlists you don't own can't be edited, so a fixed copy is always saved for those.</p>
+  </div>
+</section>
+
+<style>
+.progbox{padding:8px 0}
+.pct{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:800;font-size:clamp(44px,12vw,64px);line-height:1;margin:14px 0 6px;font-variant-numeric:tabular-nums}
+.bar-track{height:10px;border-radius:999px;background:var(--panel);overflow:hidden;margin:14px 0 12px}
+.bar-track i{display:block;height:100%;width:0;background:var(--st);border-radius:999px;transition:width .35s ease}
+.ptext{color:var(--mute);font-size:15px;min-height:2.9em;overflow-wrap:anywhere}
+</style>
+<section class="sec" id="vWork" hidden>
+  <div class="wrap progbox">
+    <h2 id="workTitle">Checking your playlists</h2>
+    <div class="pct" id="workPct" aria-hidden="true">0%</div>
+    <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="workBar"><i></i></div>
+    <p class="ptext" id="workText" aria-live="polite">Starting…</p>
+    <button class="btn ghost" id="stopBtn" type="button">Stop</button>
+  </div>
+</section>
+
+<style>
+.demo{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:20px;font-weight:500}
+.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin:18px 0 4px}
+.big{font-family:Archivo,Inter,sans-serif;font-stretch:118%;font-weight:800;font-size:clamp(52px,15vw,76px);line-height:.95;color:var(--st);font-variant-numeric:tabular-nums}
+.sum p{margin:0;font-size:17px;font-weight:600;line-height:1.35}
+.sum small{display:block;color:var(--mute);font-weight:400;font-size:15px;margin-top:4px}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.filters button{flex:none;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp{margin-top:26px}
+.gh{display:flex;justify-content:space-between;align-items:flex-start;gap:4px 12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.gh .gm{width:100%;color:var(--mute);font-size:14px;order:3}
+.gh h3{overflow-wrap:anywhere;flex:1}
+.gh .linkbtn{padding:4px;min-height:36px}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:26px minmax(0,1fr);gap:0 14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ck{cursor:pointer;padding-top:2px;position:relative}
+.nb{width:26px;height:26px;display:grid;place-items:center;color:var(--mute);font-weight:700}
+.tt{font-weight:600;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.ver{font-weight:500;color:var(--live)}
+.ar{color:var(--mute);font-size:15px;margin-bottom:8px}
+.ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px;position:relative;padding-left:22px}
+.ln::before{content:"";position:absolute;left:3px;top:9px;width:10px;height:10px;border-radius:50%;border:2px solid var(--mute);background:var(--bg)}
+.ln.from+.ln.to{margin-top:10px}
+.ln.from+.ln.to::after{content:"";position:absolute;left:8px;top:-15px;height:20px;width:0;border-left:2px dotted var(--mute)}
+.ln.to::before{background:var(--st);border-color:var(--st)}
+.ln.to.rm::before{background:var(--live);border-color:var(--live)}
+.ln .al{color:var(--ink);overflow-wrap:anywhere}
+.lb{color:var(--mute);font-size:13px;width:32px;flex:none}
+.tag{font:600 13px/1 Inter,system-ui,sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap}
+.tag.live{background:var(--live-bg);color:var(--live)}
+.tag.kind{background:var(--st-bg);color:var(--st)}
+.tag.q1,.tag.q0{background:var(--panel);color:var(--mute)}
+.tag.q2{background:var(--panel);color:var(--ink)}
+.tag.q3{background:var(--ink);color:var(--bg)}
+.tag.rm{background:var(--live);color:#fff}
+.why{margin-top:10px;font-size:14px;color:var(--mute);line-height:1.45}
+.conf{font-weight:600;margin-right:4px}
+.conf.high{color:var(--st)}.conf.medium{color:var(--warn)}
+.row.none .tt{color:var(--mute)}
+.allgood{padding:18px 0;color:var(--mute)}
+.gerr{padding:14px 0;color:var(--live)}
+.backrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+</style>
+<section class="sec" id="vReview" hidden>
+  <div class="wrap">
+    <div class="demo" id="demoNote" hidden>Example results with made-up songs. Nothing is connected and nothing will change.</div>
+    <div class="headrow"><h2>Review the swaps</h2><button class="linkbtn" id="backPick" type="button">Back to playlists</button></div>
+    <div class="sum"><div class="big" id="sumN">0</div><p id="sumP"></p></div>
+    <div class="filters" id="filters" role="group" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="live" aria-pressed="false">Live versions</button>
+      <button type="button" data-f="orig" aria-pressed="false">Originals</button>
+      <button type="button" data-f="res" aria-pressed="false">Quality upgrades</button>
+      <button type="button" data-f="none" aria-pressed="false">No match</button>
+    </div>
+    <div id="groups"></div>
+  </div>
+</section>
+
+<style>
+.res{list-style:none;padding:0;margin:18px 0 0}
+.res li{padding:16px 0;border-bottom:1px solid var(--line)}
+.res b{display:block;font-size:17px;overflow-wrap:anywhere}
+.res span{display:block;color:var(--mute);font-size:15px;margin-top:2px}
+.res a{display:inline-flex;margin-top:8px;font-weight:600;min-height:44px;align-items:center}
+.res .bad{color:var(--live)}
+</style>
+<section class="sec" id="vDone" hidden>
+  <div class="wrap">
+    <h2 id="doneTitle">Done</h2>
+    <ul class="res" id="doneList"></ul>
+    <div class="backrow"><button class="btn primary" id="again" type="button">Scan again</button><button class="btn ghost" id="toPick" type="button">Back to playlists</button></div>
+  </div>
+</section>
+</main>
+
+<style>
+.foot{color:var(--mute);font-size:14px;padding-top:26px;padding-bottom:30px}
+.foot p{margin:0 0 6px}
+.diag{margin-top:14px;border-top:1px solid var(--line)}
+.diag summary{cursor:pointer;font-weight:600;color:var(--ink);padding:12px 0;min-height:44px}
+.diag pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);color:var(--ink);padding:12px;border-radius:12px;margin:8px 0 10px}
+.actbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.08);padding:12px 0 calc(12px + env(safe-area-inset-bottom))}
+.actbar .wrap{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.actbar span{color:var(--mute);font-size:15px;line-height:1.3}
+.actbar .btn{flex:none}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:24px max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+@media (min-width:640px){.dlg{align-items:center}.sheet{border-radius:22px}}
+.sheet p{color:var(--mute);margin:10px 0 0}
+.sheet ul{margin:14px 0 0;padding-left:20px;display:grid;gap:6px}
+.sheet .acts{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+.sheet .acts .btn{flex:1}
+</style>
+<footer class="wrap foot">
+  <p>Runs entirely in your browser. Your sign-in is kept on this device only and goes nowhere but TIDAL.</p>
+  <p>Studio Swap 2.1 · Not made by or affiliated with TIDAL.</p>
+  <details class="diag" id="diag" hidden><summary>Problem details</summary><p>If something fails, copy this and share it with whoever is helping you. It never includes your sign-in.</p><pre id="diagLog"></pre><button class="btn ghost sm" id="diagCopy" type="button">Copy details</button></details>
+</footer>
+
+<div class="actbar" id="actbar" hidden><div class="wrap"><span id="actNote"></span><button class="btn primary" id="actBtn" type="button">Scan</button></div></div>
+
+<div class="dlg" id="dlg" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><div id="dlgB"></div><div class="acts"><button class="btn ghost" id="dlgNo" type="button">Cancel</button><button class="btn primary" id="dlgYes" type="button">OK</button></div></div></div>
+
+<noscript><p class="wrap">Studio Swap needs JavaScript turned on.</p></noscript>
+
+<script>
+{
+const API='https://openapi.tidal.com/v2', AUTH_URL='https://login.tidal.com/authorize', TOKEN_URL='https://auth.tidal.com/v1/oauth2/token';
+const scopeOpt=Object.assign({search:true,user:true},(()=>{try{return JSON.parse(localStorage.getItem('studioswap.scopes'))||{}}catch(e){return{}}})());
+const scopes=()=>['playlists.read','playlists.write'].concat(scopeOpt.search?['search.read']:[],scopeOpt.user?['user.read']:[]).join(' ');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem('studioswap.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('studioswap.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('studioswap.'+k)}catch(e){}}};
+const S={cid:store.get('cid',''),auth:store.get('auth',null),user:null,cc:'US',mine:[],extra:[],picked:new Set(),opts:Object.assign({live:true,orig:true,res:true,remaster:true,mode:'inplace',backup:true,from:1940,to:new Date().getFullYear()},store.get('opts',{})),results:[],view:'',demo:false,cancel:false,filter:'all',busy:false,log:[]};
+const pageUri=location.origin+location.pathname.replace(/index\.html?$/i,'');
+let redirectUri=store.get('ruri',pageUri)||pageUri;
+
+class AuthErr extends Error{constructor(m){super(m||'Your TIDAL sign-in has expired. Please sign in again.')}}
+class ApiErr extends Error{constructor(st,m,where){super((m?m.replace(/\.?$/,' '):'TIDAL turned that request down ')+'('+st+(where?' on '+where:'')+').');this.status=st}}
+class Stopped extends Error{}
+
+/* ---------- sign-in (OAuth 2 with PKCE) ---------- */
+const b64u=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a)};
+async function startLogin(){
+  const cid=$('#cid').value.trim();
+  if(!cid){msg('#setupMsg','Paste your Client ID first.','err');$('#cid').focus();return}
+  if(!window.isSecureContext||!window.crypto||!crypto.subtle){msg('#setupMsg','Open this page from an https address to sign in.','err');return}
+  S.cid=cid;store.set('cid',cid);
+  const verifier=rnd(64);
+  const challenge=b64u(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+  const state=rnd(16);
+  const ru=$('#ruri').value.trim();if(!/^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S*)$/i.test(ru)){msg('#setupMsg','The redirect address has to start with https:// and have no spaces.','err');$('#ruri').focus();return}
+  redirectUri=ru;store.set('ruri',ru);
+  store.set('pkce',{verifier,state,redirectUri,t:Date.now()});
+  location.assign(AUTH_URL+'?'+new URLSearchParams({response_type:'code',client_id:cid,redirect_uri:redirectUri,scope:scopes(),code_challenge_method:'S256',code_challenge:challenge,state}));
+}
+async function finishLogin(href){
+  let u;try{u=new URL(href.trim())}catch(e){throw new Error('That doesn’t look like a web address.')}
+  const p=u.searchParams,err=p.get('error');
+  if(err)throw new Error(err==='invalid_scope'?'TIDAL refused the permissions. In your app on developer.tidal.com, turn on these scopes: '+scopes().split(' ').join(', ')+', or untick the ones you can\u2019t turn on.':(p.get('error_description')||('TIDAL said: '+err)));
+  const code=p.get('code');if(!code)throw new Error('That address has no sign-in code in it.');
+  const pk=store.get('pkce',null);if(!pk)throw new Error('This sign-in was started in a different browser. Tap Sign in with TIDAL again here.');
+  if(p.get('state')&&p.get('state')!==pk.state)throw new Error('The sign-in didn’t match. Tap Sign in with TIDAL again.');
+  const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',client_id:S.cid,code,redirect_uri:pk.redirectUri,code_verifier:pk.verifier})});
+  const txt=await r.text().catch(()=>'');let j={};try{j=JSON.parse(txt)}catch(e){}
+  if(!r.ok||!j.access_token){logErr('POST',TOKEN_URL,r.status,j.error_description||j.error||txt.slice(0,160));throw new Error('Sign-in failed at the token step ('+r.status+(j.error_description||j.error?': '+(j.error_description||j.error):'')+'). Check that the Client ID and the redirect address in your TIDAL app match this page exactly.')}
+  saveTok(j);store.del('pkce');
+}
+function saveTok(j){const o=S.auth||{},u=j.user||{};S.auth={access:j.access_token,refresh:j.refresh_token||o.refresh||null,exp:Date.now()+((+j.expires_in||3600)-60)*1000,uid:String(j.user_id||u.userId||u.id||o.uid||'')||null,cc:u.countryCode||o.cc||null};store.set('auth',S.auth)}
+let refreshing=null;
+function refreshTok(){
+  if(!refreshing)refreshing=(async()=>{
+    if(!S.auth||!S.auth.refresh)throw new AuthErr();
+    const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:S.auth.refresh,client_id:S.cid})}).catch(()=>null);
+    const j=r?await r.json().catch(()=>({})):{};
+    if(!r||!r.ok||!j.access_token)throw new AuthErr();
+    saveTok(j);
+  })().finally(()=>{refreshing=null});
+  return refreshing;
+}
+async function token(){if(!S.auth)throw new AuthErr();if(Date.now()>S.auth.exp)await refreshTok();return S.auth.access}
+
+/* ---------- API client: throttled, retries on rate limits ---------- */
+let active=0,nextStart=0;const waiters=[];
+async function slot(){while(active>=3)await new Promise(r=>waiters.push(r));active++;const now=Date.now(),at=Math.max(now,nextStart);nextStart=at+120;if(at>now)await sleep(at-now)}
+function release(){active--;const w=waiters.shift();if(w)w()}
+let ARR='repeat';
+function qs(q){const p=new URLSearchParams();for(const k in q){const v=q[k];if(v==null||v==='')continue;if(Array.isArray(v)){if(ARR==='repeat')v.forEach(x=>p.append(k,x));else p.append(k,v.join(','))}else p.append(k,v)}return p.toString()}
+function fullUrl(path){if(/^https?:/.test(path))return path;if(path.startsWith('/v2/'))return 'https://openapi.tidal.com'+path;return API+(path.startsWith('/')?'':'/')+path}
+const uuid=()=>{try{return crypto.randomUUID()}catch(e){return rnd(16)}};
+const shortPath=u=>u.replace(/^https:\/\/[^/]+(\/v2)?/,'').split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi,'\u2026');
+function logErr(method,url,status,detail){S.log.unshift(new Date().toLocaleTimeString()+'  '+method+' '+url.replace(/^https:\/\/[^/]+/,'').slice(0,240)+'  \u2192 '+status+(detail?'  '+String(detail).slice(0,200):''));S.log.length=Math.min(S.log.length,25);renderDiag()}
+async function api(path,o){
+  o=o||{};const method=o.method||'GET';let url=fullUrl(path);
+  if(o.query){const s=qs(o.query);if(s)url+=(url.includes('?')?'&':'?')+s}
+  let idem=method==='GET'?null:uuid(),netFails=0;
+  for(let i=0;i<6;i++){
+    const tk=await token();
+    await slot();let res;
+    const h={Authorization:'Bearer '+tk,Accept:'application/vnd.api+json'};if(o.body)h['Content-Type']='application/vnd.api+json';if(idem)h['Idempotency-Key']=idem;
+    try{res=await fetch(url,{method,headers:h,body:o.body?JSON.stringify(o.body):undefined})}
+    catch(e){release();netFails++;if(idem&&netFails===1){idem=null;continue}if(netFails<3){await sleep(900*netFails);continue}logErr(method,url,'network','request blocked or offline');throw new Error('Couldn\u2019t reach TIDAL ('+method+' '+shortPath(url)+'). Check your connection and try again.')}
+    release();
+    if(res.status===401){if(i===0){await refreshTok();continue}throw new AuthErr()}
+    if(res.status===429||res.status>=500){const ra=parseFloat(res.headers.get('Retry-After'))||0;if(i>=4)logErr(method,url,res.status,'');await sleep(ra?ra*1000:Math.min(16000,1200*2**i)+Math.random()*400);continue}
+    if(!res.ok){
+      const txt=await res.text().catch(()=>'');let m='';try{const j=JSON.parse(txt),e=j.errors&&j.errors[0];m=e&&(e.detail||e.title||e.code)||j.message||j.error||''}catch(e){}
+      if(method!=='GET'&&!idem&&/idempot/i.test(txt)){idem=uuid();continue}
+      logErr(method,url,res.status,m||txt.replace(/\s+/g,' ').slice(0,160));
+      throw new ApiErr(res.status,m,method+' '+shortPath(url));
+    }
+    const t=await res.text();return t?JSON.parse(t):{};
+  }
+  throw new ApiErr(429,'TIDAL is limiting requests right now. Wait a minute and try again');
+}
+const incMap=d=>{const m=new Map();(d.included||[]).forEach(r=>m.set(r.type+':'+r.id,r));return m};
+const relIds=(r,n)=>{const d=r&&r.relationships&&r.relationships[n]&&r.relationships[n].data;return d?(Array.isArray(d)?d:[d]):[]};
+const dur=s=>{const m=/PT(?:(\d+)H)?(?:(\d+)M)?(?:([\d.]+)S)?/.exec(s||'');return m?(+(m[1]||0))*3600+(+(m[2]||0))*60+Math.round(+(m[3]||0)):0};
+function toTrack(r,inc){
+  const a=r.attributes||{},al=relIds(r,'albums').map(x=>inc.get('albums:'+x.id)).filter(Boolean)[0],ar=relIds(r,'artists').map(x=>inc.get('artists:'+x.id)).filter(Boolean),aa=al&&al.attributes||{};
+  return{id:String(r.id),title:a.title||'',version:a.version||'',isrc:a.isrc||'',dur:dur(a.duration),explicit:!!a.explicit,pop:+a.popularity||0,tags:a.mediaTags||[],
+    artistIds:ar.map(x=>String(x.id)),artists:ar.map(x=>x.attributes&&x.attributes.name).filter(Boolean),
+    album:al?{id:String(al.id),title:aa.title||'',type:aa.albumType||'',date:aa.releaseDate||'',version:aa.version||'',tags:aa.mediaTags||[]}:null};
+}
+
+/* ---------- TIDAL reads ---------- */
+const TC=new Map(),SC=new Map();let styleChecked=false;
+const tq=ids=>api('/tracks',{query:{countryCode:S.cc,'filter[id]':ids,include:['albums','artists']}});
+async function getTracks(ids){
+  const need=[...new Set(ids.map(String))].filter(id=>!TC.has(id));
+  for(let i=0;i<need.length;i+=20){
+    if(S.cancel)throw new Stopped();
+    const ch=need.slice(i,i+20);let d=null;
+    try{d=await tq(ch)}catch(e){if(e instanceof AuthErr||!(e instanceof ApiErr)||e.status>=500)throw e}
+    if(!styleChecked&&ch.length>1){
+      const good=x=>x&&(x.data||[]).length>1&&(x.included||[]).some(r=>r.type==='albums');
+      if(!good(d)){const prev=ARR;ARR='comma';let d2=null;try{d2=await tq(ch)}catch(e){if(e instanceof AuthErr)throw e}if(good(d2))d=d2;else ARR=prev}
+      styleChecked=true;
+    }
+    if(!d){for(const id of ch){try{const one=await api('/tracks/'+encodeURIComponent(id),{query:{countryCode:S.cc,include:['albums','artists']}});TC.set(String(id),toTrack(one.data,incMap(one)))}catch(e){if(e instanceof AuthErr)throw e}}continue}
+    const inc=incMap(d);(d.data||[]).forEach(r=>TC.set(String(r.id),toTrack(r,inc)));
+  }
+  return ids.map(id=>TC.get(String(id))).filter(Boolean);
+}
+let searchMode='query';
+async function searchIds(q,type){
+  q=q.replace(/\s+/g,' ').trim().slice(0,250);if(!q)return{ids:[],inc:new Map()};
+  if(searchMode==='query'){
+    try{const d=await api('/searchResults',{query:{'filter[query]':q,countryCode:S.cc,explicitFilter:'INCLUDE',include:[type]}});
+      const r=Array.isArray(d.data)?d.data[0]:d.data;let ids=relIds(r,type).map(x=>String(x.id));
+      if(!ids.length)ids=(d.included||[]).filter(x=>x.type===type).map(x=>String(x.id));
+      return{ids,inc:incMap(d)}}
+    catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;if(e.status!==404&&e.status!==400)return{ids:[],inc:new Map()};searchMode='path'}
+  }
+  try{const d=await api('/searchResults/'+encodeURIComponent(q.replace(/[\/\\?#%]/g,' '))+'/relationships/'+type,{query:{countryCode:S.cc,explicitFilter:'INCLUDE',include:[type]}});return{ids:(d.data||[]).map(x=>String(x.id)),inc:incMap(d)}}
+  catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;return{ids:[],inc:new Map()}}
+}
+async function searchTracks(q){
+  q=q.replace(/\s+/g,' ').trim();if(!q)return[];
+  if(SC.has(q))return SC.get(q);
+  const{ids}=await searchIds(q,'tracks');
+  const tr=await getTracks(ids.slice(0,20));SC.set(q,tr);return tr;
+}
+async function byIsrc(isrc){
+  if(!isrc)return[];const k='isrc:'+isrc;if(SC.has(k))return SC.get(k);
+  let out=[];
+  try{const d=await api('/tracks',{query:{countryCode:S.cc,'filter[isrc]':[isrc],include:['albums','artists']}});const inc=incMap(d);out=(d.data||[]).map(r=>{const t=toTrack(r,inc);TC.set(t.id,t);return t})}
+  catch(e){if(e instanceof AuthErr)throw e}
+  SC.set(k,out);return out;
+}
+async function getMe(){
+  const A=S.auth||{};
+  try{const d=await api('/users/me');const a=d.data&&d.data.attributes||{};S.user={id:String(d.data.id),name:a.username||a.firstName||a.email||'your account',cc:a.country||A.cc||'US'}}
+  catch(e){if(e instanceof AuthErr)throw e;S.user={id:A.uid||null,name:'your account',cc:A.cc||'US'}}
+  S.cc=S.user.cc;
+}
+const toPl=(r,owned)=>{const a=r.attributes||{};return{id:String(r.id),name:a.name||'Untitled playlist',count:a.numberOfItems!=null?a.numberOfItems:null,owned}};
+async function pages(path,query,fn){let q=query,seen=new Set(),p=path;while(p&&!seen.has(p)&&seen.size<300){seen.add(p);const d=await api(p,{query:q});fn(d);p=d.links&&d.links.next||null;q=null}}
+async function getMine(){
+  let out=[],first=null;
+  const tries=[
+    ()=>pages('/playlists',{countryCode:S.cc,'filter[owners.id]':['me'],sort:'-lastModifiedAt'},d=>(d.data||[]).forEach(r=>out.push(toPl(r,true)))),
+    ()=>pages('/playlists',{'filter[owners.id]':['me']},d=>(d.data||[]).forEach(r=>out.push(toPl(r,true)))),
+    ()=>pages('/userCollectionPlaylists/me/relationships/items',{countryCode:S.cc,include:['items']},d=>{const inc=incMap(d);(d.data||[]).forEach(x=>{const r=inc.get('playlists:'+x.id);out.push(r?toPl(r,true):{id:String(x.id),name:'Playlist '+String(x.id).slice(0,8),count:null,owned:true})})})
+  ];
+  for(const t of tries){try{out=[];await t();return out}catch(e){if(e instanceof AuthErr)throw e;first=first||e}}
+  throw first;
+}
+async function getItems(pid){
+  const run=async q=>{const out=[];await pages('/playlists/'+encodeURIComponent(pid)+'/relationships/items',q,d=>(d.data||[]).forEach(x=>out.push({id:String(x.id),type:x.type,itemId:x.meta&&x.meta.itemId||null})));return out};
+  try{return await run({countryCode:S.cc})}catch(e){if(e instanceof AuthErr||e.status!==404)throw e;return await run(null)}
+}
+async function getPl(id){
+  let d=null,err=null;
+  for(const q of [{countryCode:S.cc,include:['owners']},{countryCode:S.cc},null]){try{d=await api('/playlists/'+id,{query:q});break}catch(e){if(e instanceof AuthErr)throw e;err=err||e}}
+  if(!d)throw err;
+  const own=S.mine.some(p=>p.id===id)||(S.user&&S.user.id&&relIds(d.data,'owners').some(x=>String(x.id)===S.user.id));
+  return toPl(d.data,!!own);
+}
+async function searchPls(q){
+  const{ids,inc}=await searchIds(q,'playlists');if(!ids.length)return[];
+  let found=ids.slice(0,6).map(id=>inc.get('playlists:'+id)).filter(r=>r&&r.attributes);
+  if(found.length<Math.min(6,ids.length)){try{const d=await api('/playlists',{query:{countryCode:S.cc,'filter[id]':ids.slice(0,6)}});found=d.data||[]}catch(e){if(e instanceof AuthErr)throw e}}
+  return found.map(r=>toPl(r,false));
+}
+
+/* ---------- matching ---------- */
+const norm=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/['’`]/g,'').replace(/[^a-z0-9À-￿]+/g,' ').trim();
+const stripB=s=>String(s||'').replace(/\s*[\(\[][^\)\]]*[\)\]]/g,' ');
+const base=s=>norm(stripB(s).replace(/\s[-–—]\s.*$/,' '));
+const LIVE_V=/\b(live|unplugged|in concert)\b/i;
+const LIVE_T=/[\(\[][^\)\]]*\b(live|unplugged)\b[^\)\]]*[\)\]]|\s[-–—]\s.*\b(live|unplugged)\b/i;
+const LIVE_A=/(^|[\s(\[])live(\s*$|[)\]!:]|\s+(at|from|in|on|aus|au|en|@)\b)|\bunplugged\b|\bin concert\b|\blive (album|recordings?|sessions?|tour|edition|version)\b/i;
+const HARD=/karaoke|instrumental|tribute|made famous|originally performed|in the style of|backing track|sped ?up|slowed|8[- ]?bit|lullab|a ?cappella|acapella|re-?recorded|commentary|piano version|string quartet|cover version|workout|remake/i;
+const SOFT=/\b(remix|re-?mix|mix|demo|acoustic|edit|rehearsal|session|take \d+|mono|single version|radio|extended|alternate|alt\.? version|early version|outtake|reprise)\b/i;
+const COMP=/\b(greatest hits|best of|the best|collection|essentials?|anthology|hits|gold|platinum|ultimate|definitive|retrospective|very best|singles|number ones|#1s|classics|favou?rites|love songs|now that)\b/i;
+const txt=t=>t.title+' '+t.version, altx=t=>t.album?t.album.title+' '+t.album.version:'';
+const hardBad=(x,t)=>HARD.test(txt(x)+' '+altx(x))&&!HARD.test(txt(t)+' '+altx(t));
+const softBad=(x,t)=>SOFT.test(txt(x))&&!SOFT.test(txt(t));
+const qOf=tags=>tags.includes('HIRES_LOSSLESS')?3:tags.includes('LOSSLESS')?2:tags.length?1:0;
+const qual=t=>qOf(t.tags||[])||qOf(t.album&&t.album.tags||[])||1;
+const QN=['','Standard','Lossless','Hi-Res'];
+const yr=t=>t.album&&t.album.date?t.album.date.slice(0,4):'';
+const albBase=t=>norm(stripB(t.album&&t.album.title||''));
+function liveInfo(t){
+  if(LIVE_V.test(t.version))return{live:true,why:'TIDAL labels this version “'+t.version+'”.'};
+  if(LIVE_T.test(t.title))return{live:true,why:'The title marks it as a live recording.'};
+  if(t.album&&(LIVE_A.test(t.album.title)||LIVE_V.test(t.album.version)))return{live:true,why:'It comes from the live album “'+t.album.title+'”.'};
+  return{live:false};
+}
+function sameArtist(c,t){if(t.artistIds.length&&c.artistIds.some(id=>t.artistIds.includes(id)))return true;const a=norm(t.artists[0]);return!!a&&c.artists.some(n=>norm(n)===a)}
+/* recording years: a recording (one ISRC) is dated by the earliest release TIDAL has of it */
+const YMIN=1940,YMAX=new Date().getFullYear();
+const yn=t=>{const y=parseInt(yr(t),10);return y>1800?y:null};
+const fullRange=()=>S.opts.from<=YMIN&&S.opts.to>=YMAX;
+const inRange=y=>y==null?fullRange():((S.opts.from<=YMIN||y>=S.opts.from)&&(S.opts.to>=YMAX||y<=S.opts.to));
+function rangeLabel(){const a=S.opts.from,b=S.opts.to;return fullRange()?'any year':a<=YMIN?(b===YMIN?'1940 or earlier':'up to '+b):b>=YMAX?(a===YMAX?YMAX:a+' to today'):a===b?String(a):a+'–'+b}
+const recKey=x=>x.isrc?'i:'+x.isrc:'t:'+x.id;
+function groupRec(list){const m=new Map();for(const x of list){const k=recKey(x);let g=m.get(k);if(!g){g={key:k,isrc:x.isrc,year:null,tracks:[]};m.set(k,g)}if(!g.tracks.some(y=>y.id===x.id))g.tracks.push(x);const y=yn(x);if(y!=null&&(g.year==null||y<g.year))g.year=y}return m}
+const durOk=(x,t)=>!x.dur||!t.dur||Math.abs(x.dur-t.dur)<=Math.max(25,t.dur*.2);
+const relRank=(x,t)=>{const at=x.album&&x.album.type;let s=at==='ALBUM'?30:at==='EP'?14:at==='SINGLE'?6:8;if(COMP.test(altx(x)))s-=22;s+=qual(x)*(S.opts.res?12:1);s+=(x.pop||0)*5;if(t&&x.explicit===t.explicit)s+=2;return s};
+/* best release of one recording: original album first, then quality if asked */
+async function pickRelease(g,t){
+  let list=g.tracks.slice();
+  if(g.isrc){const more=(await byIsrc(g.isrc)).filter(x=>sameArtist(x,t)&&!liveInfo(x).live&&!hardBad(x,t));for(const x of more)if(!list.some(y=>y.id===x.id))list.push(x);const all=groupRec(list).get(g.key);if(all&&all.year!=null&&(g.year==null||all.year<g.year))g.year=all.year}
+  list.sort((a,z)=>(relRank(z,t)+(yn(z)===g.year?8:0))-(relRank(a,t)+(yn(a)===g.year?8:0)));
+  return list[0];
+}
+async function findStudio(t){
+  const b=base(t.title),artist=t.artists[0]||'';if(!b)return null;
+  const ok=x=>x.id!==t.id&&sameArtist(x,t)&&base(x.title)===b&&!liveInfo(x).live&&!hardBad(x,t);
+  let c=(await searchTracks(artist+' '+b)).filter(ok);
+  if(!c.length)c=(await searchTracks(b+' '+artist)).filter(ok);
+  if(!c.length)return null;
+  const groups=[...groupRec(c).values()].filter(g=>inRange(g.year));
+  if(!groups.length)return{range:true};
+  const first=Math.min(...groups.map(g=>g.year==null?9999:g.year));
+  const gScore=g=>Math.max(...g.tracks.map(x=>relRank(x,t)-(softBad(x,t)?30:0)))+(g.year===first?(S.opts.orig?25:8):0);
+  groups.sort((a,z)=>gScore(z)-gScore(a));
+  const best=await pickRelease(groups[0],t);
+  const at=best.album&&best.album.type;
+  return{to:best,year:groups[0].year,conf:(at==='ALBUM'||at==='EP')&&!COMP.test(altx(best))&&!softBad(best,t)?'high':'medium'};
+}
+/* earliest recording of the same song by the same artist, inside the chosen years */
+async function findOriginal(t,onlyIfOut){
+  const b=base(t.title),artist=t.artists[0]||'';if(!b)return null;
+  const own=await byIsrc(t.isrc);
+  const tg0=groupRec([t,...own.filter(x=>recKey(x)===recKey(t))]).get(recKey(t)),tYear=tg0.year;
+  if(onlyIfOut&&inRange(tYear))return null;
+  const ok=x=>sameArtist(x,t)&&base(x.title)===b&&!liveInfo(x).live&&!hardBad(x,t)&&!softBad(x,t)&&durOk(x,t);
+  const pool=[t,...own,...(await searchTracks(artist+' '+b)).filter(ok)];
+  const groups=groupRec(pool),tg=groups.get(recKey(t));if(tYear!=null&&(tg.year==null||tYear<tg.year))tg.year=tYear;
+  const allowed=[...groups.values()].filter(g=>inRange(g.year)&&g.year!=null);
+  if(!allowed.length)return inRange(tg.year)?null:{range:true,year:tg.year};
+  allowed.sort((a,z)=>a.year-z.year||(a===tg?-1:z===tg?1:z.tracks.length-a.tracks.length));
+  const best=allowed[0];
+  if(best===tg)return null;
+  const tIn=inRange(tg.year);
+  if(tIn&&!(tg.year!=null&&best.year<tg.year))return null;
+  const to=await pickRelease(best,t);
+  const gap=tg.year!=null?tg.year-best.year:0;
+  const conf=(gap>=2||!tIn)&&durOk(to,t)&&!COMP.test(altx(to))?'high':'medium';
+  return{to,year:best.year,fromYear:tg.year,conf,outside:!tIn};
+}
+async function findBetter(t){
+  const cur=qual(t);if(cur>=3)return null;
+  const lv=liveInfo(t).live,ab=albBase(t);
+  const ok=x=>x.id!==t.id&&qual(x)>cur&&liveInfo(x).live===lv&&sameArtist(x,t)&&!hardBad(x,t);
+  const rank=x=>qual(x)*100+(albBase(x)===ab?40:0)+(x.album&&x.album.type==='ALBUM'?10:0)-(COMP.test(altx(x))?15:0)+(x.pop||0)*5;
+  let c=(await byIsrc(t.isrc)).filter(ok);
+  if(c.length){c.sort((a,z)=>rank(z)-rank(a));return{to:c[0],conf:'high',same:true}}
+  if(!S.opts.remaster)return null;
+  const b=base(t.title);
+  c=(await searchTracks((t.artists[0]||'')+' '+b)).filter(x=>ok(x)&&base(x.title)===b&&Math.abs(x.dur-t.dur)<=3&&!softBad(x,t)&&inRange(yn(x)));
+  if(!c.length)return null;
+  c.sort((a,z)=>rank(z)-rank(a));
+  return{to:c[0],conf:albBase(c[0])===ab?'high':'medium',same:false};
+}
+
+/* ---------- scan ---------- */
+function work(title,frac,text){$('#workTitle').textContent=title;const p=Math.max(0,Math.min(100,Math.round(frac*100)));$('#workPct').textContent=p+'%';$('#workBar i').style.width=p+'%';$('#workBar').setAttribute('aria-valuenow',p);$('#workText').textContent=text}
+const plById=id=>S.extra.find(p=>p.id===id)||S.mine.find(p=>p.id===id);
+async function scan(){
+  const targets=[...S.picked].map(plById).filter(Boolean);if(!targets.length)return;
+  S.cancel=false;S.busy=true;S.results=[];S.filter='all';show('work');$('#stopBtn').hidden=false;
+  const groups=[];let stopped=false,stage='reading your playlists';const rl=rangeLabel();S.scanRange=fullRange()?'':rl;
+  try{
+    for(let i=0;i<targets.length;i++){
+      if(S.cancel)throw new Stopped();
+      const pl=targets[i];work('Checking your playlists',0,'Reading “'+pl.name+'” ('+(i+1)+' of '+targets.length+')');
+      try{groups.push({pl,items:await getItems(pl.id),rows:[]})}catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;groups.push({pl,items:[],rows:[],error:e.message})}
+    }
+    const total=groups.reduce((n,g)=>n+g.items.filter(x=>x.type==='tracks').length,0)||1;let n=0;
+    for(const g of groups){
+      const ids=g.items.filter(x=>x.type==='tracks').map(x=>x.id);stage='loading track details for \u201c'+g.pl.name+'\u201d';
+      work('Checking your playlists',n/total,'Loading track details for “'+g.pl.name+'”');
+      await getTracks(ids);
+      const inPl=new Set(ids),used=new Set();
+      for(const it of g.items){
+        if(it.type!=='tracks')continue;
+        if(S.cancel)throw new Stopped();
+        n++;work('Checking your playlists',n/total,'“'+g.pl.name+'” · track '+n+' of '+total);
+        const t=TC.get(it.id);if(!t)continue;stage='checking \u201c'+t.title+'\u201d';
+        const li=liveInfo(t);let row=null;
+        try{
+          if(S.opts.live&&li.live){const f=await findStudio(t);row={item:it,from:t,kind:'live',why:li.why,to:f&&f.to,conf:f&&f.conf,year:f&&f.year,rangeMiss:!!(f&&f.range),rl:rl}}
+          else{
+            if(!li.live&&(S.opts.orig||!fullRange())){
+              const f=await findOriginal(t,!S.opts.orig);
+              if(f&&f.to)row={item:it,from:t,kind:'orig',to:f.to,conf:f.conf,year:f.year,fromYear:f.fromYear,outside:f.outside,rl:rl};
+              else if(f&&f.range)row={item:it,from:t,kind:'range',to:null,fromYear:f.year,action:'remove',sel:false,rl:rl};
+            }
+            if(!row&&S.opts.res){const f=await findBetter(t);if(f)row={item:it,from:t,kind:'res',to:f.to,conf:f.conf,same:f.same}}
+          }
+        }catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;row={item:it,from:t,kind:S.opts.live&&li.live?'live':'res',to:null,err:e.message}}
+        if(!row)continue;
+        if(row.to){
+          if(inPl.has(row.to.id)||used.has(row.to.id)){row.action='remove';row.sel=false}
+          else{row.action='swap';used.add(row.to.id);row.sel=row.conf==='high'||(row.kind==='live'&&row.conf==='medium')}
+        }
+        g.rows.push(row);
+      }
+    }
+  }catch(e){
+    if(e instanceof AuthErr){S.busy=false;signOut(e.message);return}
+    if(!(e instanceof Stopped)){S.busy=false;show('pick');msg('#addMsg','The scan stopped while '+stage+': '+e.message,'err');return}
+    stopped=true;
+  }
+  S.busy=false;S.results=groups;S.stopped=stopped;S.demo=false;renderReview();show('review');
+}
+
+/* ---------- apply ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function createPl(name,desc){const d=await api('/playlists',{method:'POST',query:{countryCode:S.cc},body:{data:{type:'playlists',attributes:{name:name.slice(0,100),description:desc,accessType:'UNLISTED'}}}});return String(d.data.id)}
+async function appendItems(pid,items){for(let i=0;i<items.length;i+=20)await api('/playlists/'+pid+'/relationships/items',{method:'POST',body:{data:items.slice(i,i+20).map(x=>({id:x.id,type:x.type}))}})}
+const isCopy=g=>S.opts.mode==='copy'||!g.pl.owned||g.items.some(x=>!x.itemId);
+const actionable=r=>!!(r.to||(r.kind==='range'&&r.action==='remove'));
+function plan(){return S.results.filter(g=>!g.error).map(g=>({g,sw:g.rows.filter(r=>r.sel&&actionable(r))})).filter(j=>j.sw.length)}
+async function apply(){
+  const jobs=plan();if(!jobs.length)return;
+  S.busy=true;show('work');$('#stopBtn').hidden=true;
+  const steps=jobs.reduce((n,j)=>n+j.sw.length,0);let n=0;const out=[];
+  for(const j of jobs){
+    const g=j.g,name=g.pl.name,res={name,ok:0,fail:[],id:g.pl.id,newId:null,backupId:null};
+    let force=false;const n0=n;
+    for(let attempt=0;attempt<2;attempt++){
+    try{
+      if(force||isCopy(g)){
+        work('Saving your changes',n/steps,'Creating a fixed copy of “'+name+'”');
+        const map=new Map(j.sw.map(r=>[r.item,r]));
+        const items=g.items.map(it=>{const r=map.get(it);return!r?it:r.action==='remove'?null:{id:r.to.id,type:'tracks'}}).filter(Boolean);
+        res.newId=await createPl(name+' (Studio Swap)','Copy of “'+name+'” with live versions swapped for album versions and tracks upgraded to the best quality available. Made with Studio Swap.');
+        await appendItems(res.newId,items);res.ok=j.sw.length;n+=j.sw.length;
+      }else{
+        if(S.opts.backup){work('Saving your changes',n/steps,'Backing up “'+name+'”');res.backupId=await createPl(name+' (backup '+today()+')','Backup of “'+name+'” made by Studio Swap before editing.');await appendItems(res.backupId,g.items)}
+        const del=[];
+        for(const r of j.sw){
+          n++;work('Saving your changes',n/steps,'“'+name+'” · '+r.from.title);
+          try{if(r.action==='swap')await api('/playlists/'+g.pl.id+'/relationships/items',{method:'POST',body:{data:[{id:r.to.id,type:'tracks'}],meta:{positionBefore:r.item.itemId}}});del.push(r)}
+          catch(e){if(e instanceof AuthErr)throw e;if(!del.length&&!res.fail.length&&(e.status===403||e.status===404)){const er=new Error(e.message);er.toCopy=true;throw er}res.fail.push(r.from.title+': '+e.message)}
+        }
+        for(let i=0;i<del.length;i+=20){
+          const ch=del.slice(i,i+20);
+          try{await api('/playlists/'+g.pl.id+'/relationships/items',{method:'DELETE',body:{data:ch.map(r=>({id:r.from.id,type:'tracks',meta:{itemId:r.item.itemId}}))}});res.ok+=ch.length}
+          catch(e){if(e instanceof AuthErr)throw e;ch.forEach(r=>res.fail.push(r.from.title+': the new version was added but the old one couldn’t be removed ('+e.message+')'))}
+        }
+      }
+      break;
+    }catch(e){
+      if(e.toCopy&&!force){force=true;res.note='TIDAL wouldn\u2019t let this playlist be edited directly, so a fixed copy was saved instead. TIDAL said: '+e.message;n=n0;res.fail=[];continue}
+      if(e instanceof AuthErr){res.err=e.message;res.stop=true;break}
+      res.err=e.message;break;
+    }
+    }
+    out.push(res);if(res.stop)break;
+  }
+  S.busy=false;renderDone(out);show('done');
+}
+
+/* ---------- rendering ---------- */
+function msg(sel,text,kind){const el=$(sel);if(el.tagName==='UL'){notes(text?[{t:text,bad:kind==='err'}]:[]);return}el.textContent=text||'';el.className='msg'+(kind?' '+kind:'')}
+function notes(list){$('#addMsg').innerHTML=list.map(n=>'<li'+(n.bad?' class="bad"':'')+'>'+esc(n.t)+'</li>').join('')}
+function show(v){
+  S.view=v;
+  $('#vSetup').hidden=v!=='setup';$('#vPick').hidden=v!=='pick';$('#vOpts').hidden=v!=='pick';$('#vWork').hidden=v!=='work';$('#vReview').hidden=v!=='review';$('#vDone').hidden=v!=='done';
+  $('#acct').hidden=!(S.user&&!S.demo);
+  document.body.classList.toggle('compact',v!=='setup');
+  updateBar();window.scrollTo({top:0});
+}
+function updateBar(){
+  const bar=$('#actbar'),b=$('#actBtn'),note=$('#actNote');
+  if(S.view==='pick'){const n=S.picked.size;bar.hidden=false;note.textContent=n?n+(n===1?' playlist':' playlists')+' selected':'Select at least one playlist';b.textContent=n>1?'Scan '+n+' playlists':'Scan playlist';b.disabled=!n;$('#pickCount').textContent=n?n+' selected':''}
+  else if(S.view==='review'){const n=plan().reduce((a,j)=>a+j.sw.length,0);bar.hidden=false;note.textContent=n?n+(n===1?' change':' changes')+' selected':'Nothing selected';b.textContent=n===1?'Apply 1 change':'Apply '+n+' changes';b.disabled=!n}
+  else bar.hidden=true;
+}
+function renderPicker(){
+  const f=norm($('#filter').value);
+  const all=[...S.extra.filter(p=>!S.mine.some(m=>m.id===p.id)),...S.mine];
+  const vis=all.filter(p=>!f||norm(p.name).includes(f));
+  $('#plist').innerHTML=vis.length?vis.map(p=>'<li><label class="pl"><input type="checkbox" class="vis" data-id="'+esc(p.id)+'"'+(S.picked.has(p.id)?' checked':'')+'><span class="box" aria-hidden="true"></span><span class="pn">'+esc(p.name)+(p.owned?'':'<span class="badge">Not yours</span>')+'</span><span class="pm">'+(p.count!=null?esc(p.count)+(p.count===1?' track':' tracks'):'Playlist')+(p.owned?'':' · a fixed copy will be saved')+'</span></label></li>').join('')
+    :'<li class="empty">'+(all.length?'No playlists match that filter.':'No playlists of your own yet. Paste a playlist link above.')+'</li>';
+  updateBar();
+}
+function renderSugg(list){
+  $('#sugg').innerHTML=list.map((s,i)=>'<p>'+(s.pub?'None of your playlists is called “'+esc(s.q)+'”. Tap a public one to add it:':'Several playlists match “'+esc(s.q)+'”. Tap the one you mean:')+'</p><div class="chips">'+s.list.map((p,k)=>'<button type="button" class="chip" data-s="'+i+'" data-k="'+k+'">'+esc(p.name)+(p.count!=null?' · '+esc(p.count):'')+'</button>').join('')+'</div>').join('');
+  S.sugg=list;
+}
+function albumLabel(t){return(t.album?t.album.title:'Unknown album')+(yr(t)?' · '+yr(t):'')}
+function kindLabel(t){const at=t.album&&t.album.type;return at==='SINGLE'?'Single':at==='EP'?'EP':'Album'}
+function rowHtml(r,gi,ri){
+  const f=r.from,t=r.to,id='r'+gi+'_'+ri;
+  const head='<div class="tt" id="'+id+'">'+esc(f.title)+(f.version?' <span class="ver">'+esc(f.version)+'</span>':'')+'</div><div class="ar">'+esc(f.artists.join(', ')||'Unknown artist')+'</div>';
+  const fy=r.fromYear!=null&&String(r.fromYear)!==yr(f)?' · recorded '+r.fromYear:'';
+  const fromTag=r.kind==='live'?'<span class="tag live">Live</span>':r.kind==='orig'?'<span class="tag live">'+(r.outside?'Outside your years':'Later version')+'</span>':r.kind==='range'?'<span class="tag live">Outside your years</span>':'';
+  const from='<div class="ln from"><span class="lb">Now</span>'+fromTag+'<span class="tag q'+qual(f)+'">'+QN[qual(f)]+'</span><span class="al">'+esc(albumLabel(f)+fy)+'</span></div>';
+  const box='<label class="ck"><input type="checkbox" class="vis" data-g="'+gi+'" data-r="'+ri+'" aria-labelledby="'+id+'"'+(r.sel?' checked':'')+'><span class="box" aria-hidden="true"></span></label>';
+  if(r.kind==='range')return'<li class="row" data-k="none">'+box+'<div class="rb">'+head+from+'<div class="ln to rm"><span class="lb">Fix</span><span class="tag rm">Remove</span><span class="al">No version from '+esc(r.rl)+' on TIDAL</span></div><div class="why"><span class="conf medium">Your call.</span> Every version TIDAL has of this song by this artist falls outside '+esc(r.rl)+'. Tick to remove it, or leave it in.</div></div></li>';
+  if(!t)return'<li class="row none" data-k="none"><span class="nb" aria-hidden="true">–</span><div class="rb">'+head+from+'<div class="why">'+esc(r.err?'Couldn’t check this one: '+r.err:r.rangeMiss?'No studio version from '+r.rl+' on TIDAL. It stays as it is.':'No studio version found on TIDAL. It stays as it is.')+'</div></div></li>';
+  const rm=r.action==='remove';
+  const ty=r.year!=null&&String(r.year)!==yr(t)?' · recorded '+r.year:'';
+  const to='<div class="ln to'+(rm?' rm':'')+'"><span class="lb">'+(rm?'Fix':'New')+'</span>'+(rm?'<span class="tag rm">Remove</span><span class="al">The '+(r.kind==='orig'?'original':'album')+' version is already in this playlist</span>':'<span class="tag kind">'+(r.kind==='orig'?'Original':kindLabel(t))+'</span><span class="tag q'+qual(t)+'">'+QN[qual(t)]+'</span><span class="al">'+esc(albumLabel(t)+ty)+'</span>')+'</div>';
+  let why;
+  if(rm)why='<span class="conf medium">Your call.</span> Tick to remove this copy so the song isn’t in the playlist twice.';
+  else if(r.kind==='live')why='<span class="conf '+r.conf+'">'+(r.conf==='high'?'Strong match.':'Check this.')+'</span> '+esc(r.why)+(r.conf==='high'?'':' The best studio match is on a '+(COMP.test(altx(t))?'compilation':kindLabel(t).toLowerCase())+'.');
+  else if(r.kind==='orig')why='<span class="conf '+r.conf+'">'+(r.conf==='high'?'Original recording.':'Check this.')+'</span> '+esc(r.outside?'This copy is from '+(r.fromYear||'an unknown year')+', outside '+r.rl+'. The earliest version inside your years is from '+r.year+'.':'The same artist first recorded this song in '+r.year+(r.fromYear?'; this copy is from '+r.fromYear:'')+'.')+(r.conf==='high'?'':' Listen before keeping it.');
+  else why='<span class="conf '+r.conf+'">'+(r.same?'Same recording.':r.conf==='high'?'Same song, same album.':'Check this.')+'</span> '+(r.same?'A higher-quality release of the exact same recording.':'A different release of this song, likely a remaster. Listen before keeping it.');
+  return'<li class="row" data-k="'+r.kind+'">'+box+'<div class="rb">'+head+from+to+'<div class="why">'+why+'</div></div></li>';
+}
+function renderReview(){
+  const G=S.results;let live=0,orig=0,res=0,none=0,out=0;
+  G.forEach(g=>g.rows.forEach(r=>{if(r.kind==='range')out++;else if(!r.to)none++;else if(r.kind==='live')live++;else if(r.kind==='orig')orig++;else res++}));
+  const avail=live+orig+res;
+  $('#demoNote').hidden=!S.demo;
+  $('#sumN').textContent=avail;
+  const rl=S.demo?S.demoRange:S.scanRange;
+  $('#sumP').innerHTML=(avail?(avail===1?'fix found':'fixes found')+' in '+G.length+(G.length===1?' playlist':' playlists'):'Nothing to fix in '+(G.length===1?'this playlist':'these playlists'))+'<small>'+[rl?'Recording years: '+esc(rl):'',live?live+' live '+(live===1?'version':'versions')+' with an album match':'',orig?orig+' later '+(orig===1?'version':'versions')+' with an original':'',res?res+' quality '+(res===1?'upgrade':'upgrades'):'',none?none+' live '+(none===1?'track':'tracks')+' without a studio version':'',out?out+(out===1?' song':' songs')+' with no version in your years':'',S.stopped?'scan stopped early':''].filter(Boolean).join(' · ')+'</small>';
+  document.querySelectorAll('#filters button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===S.filter)));
+  $('#groups').innerHTML=G.map((g,gi)=>{
+    const rows=g.rows.map((r,ri)=>({r,ri})).filter(({r})=>S.filter==='all'||(S.filter==='none'?(!r.to||r.kind==='range'):r.to&&r.kind===S.filter));
+    const tc=g.items.filter(x=>x.type==='tracks').length;
+    const mode=!g.pl.owned?'Not yours, so a fixed copy will be saved':isCopy(g)?'A fixed copy will be saved':'Edited in place'+(S.opts.backup?', backed up first':'');
+    const hasSel=g.rows.some(r=>r.to);
+    return'<section class="grp"><div class="gh"><h3>'+esc(g.pl.name)+'</h3>'+(hasSel?'<button type="button" class="linkbtn" data-all="'+gi+'">'+(g.rows.filter(r=>r.to).every(r=>r.sel)?'Select none':'Select all')+'</button>':'')+'<div class="gm">'+esc(tc+(tc===1?' track':' tracks')+' checked · '+mode)+'</div></div>'
+      +(g.error?'<p class="gerr">Couldn’t read this playlist: '+esc(g.error)+'</p>':!g.rows.length?'<p class="allgood">Every track here is already the original studio version at the best quality TIDAL has'+(rl?', inside '+esc(rl):'')+'.</p>':rows.length?'<ul class="rows">'+rows.map(({r,ri})=>rowHtml(r,gi,ri)).join('')+'</ul>':'<p class="allgood">Nothing in this view.</p>')+'</section>';
+  }).join('');
+  updateBar();
+}
+function renderDone(out){
+  const any=out.some(r=>r.ok);
+  $('#doneTitle').textContent=out.every(r=>!r.err&&!r.fail.length)?'All done':any?'Done, with a few problems':'Nothing was changed';
+  const link=id=>'<a href="https://tidal.com/playlist/'+encodeURIComponent(id)+'" rel="noopener">Open in TIDAL</a>';
+  $('#doneList').innerHTML=out.map(r=>'<li><b>'+esc(r.name)+'</b>'
+    +(r.newId?'<span>Saved '+r.ok+(r.ok===1?' change':' changes')+' to a new playlist, “'+esc(r.name)+' (Studio Swap)”.</span>'+link(r.newId)
+      :r.ok||r.fail.length?'<span>'+r.ok+(r.ok===1?' track':' tracks')+' swapped in place.'+(r.backupId?' Original backed up as “'+esc(r.name)+' (backup '+today()+')”.':'')+'</span>'+link(r.id):'')
+    +(r.note?'<span>'+esc(r.note)+'</span>':'')
+    +(r.fail.length?'<span class="bad">'+r.fail.map(esc).join('<br>')+'</span>':'')
+    +(r.err?'<span class="bad">'+esc(r.err)+'</span>':'')+'</li>').join('');
+}
+function dialog(title,html,yes,onYes){$('#dlgT').textContent=title;$('#dlgB').innerHTML=html;$('#dlgYes').textContent=yes;$('#dlgNo').hidden=!onYes;$('#dlg').hidden=false;S.onYes=onYes;$('#dlgYes').focus()}
+function closeDlg(){$('#dlg').hidden=true;S.onYes=null}
+function renderDiag(){const d=$('#diag');if(!d)return;d.hidden=!S.log.length;$('#diagLog').textContent=S.log.join('\n')}
+function renderAcct(){$('#acctName').textContent=S.user?S.user.name:''}
+function syncYears(){
+  const o=S.opts;o.from=Math.max(YMIN,Math.min(YMAX,+o.from||YMIN));o.to=Math.max(o.from,Math.min(YMAX,+o.to||YMAX));
+  const f=$('#yrFrom'),t=$('#yrTo');[f,t].forEach(i=>{i.min=YMIN;i.max=YMAX});f.value=o.from;t.value=o.to;
+  const pct=y=>(y-YMIN)/(YMAX-YMIN)*100;$('#yrFill').style.left=pct(o.from)+'%';$('#yrFill').style.right=(100-pct(o.to))+'%';
+  f.style.zIndex=o.from>(YMIN+YMAX)/2?3:1;t.style.zIndex=2;
+  $('#yrOut').textContent=fullRange()?'Any year':o.from<=YMIN?(o.to===YMIN?'1940 or earlier':'Up to '+o.to):o.to>=YMAX?(o.from===YMAX?String(YMAX):o.from+' – today'):o.from===o.to?String(o.from):o.from+' – '+o.to;
+  f.setAttribute('aria-valuetext',o.from<=YMIN?'1940 or earlier':String(o.from));t.setAttribute('aria-valuetext',o.to>=YMAX?'today':String(o.to));
+  const fn=$('#yrFromN'),tn=$('#yrToN');[fn,tn].forEach(i=>{i.min=YMIN;i.max=YMAX});if(document.activeElement!==fn)fn.value=o.from;if(document.activeElement!==tn)tn.value=o.to;
+  document.querySelectorAll('.sb').forEach(b=>{const v=o[b.dataset.k],d=+b.dataset.d;b.disabled=d<0?v<=YMIN:v>=YMAX});
+  if(!$('#ticks').childElementCount)$('#ticks').innerHTML=[1940,1960,1980,2000,2020].filter(y=>y<=YMAX).map(y=>'<span style="left:calc(15px + (100% - 30px) * '+((y-YMIN)/(YMAX-YMIN)).toFixed(4)+')">'+y+'</span>').join('');
+  $('#yrAny').hidden=fullRange();
+}
+function syncOpts(){
+  syncYears();$('#oOrig').checked=S.opts.orig;
+  $('#oLive').checked=S.opts.live;$('#oRes').checked=S.opts.res;$('#oRem').checked=S.opts.remaster;$('#oBack').checked=S.opts.backup;
+  $('#mIn').checked=S.opts.mode==='inplace';$('#mCopy').checked=S.opts.mode==='copy';
+  $('#oRemRow').hidden=!S.opts.res;$('#oBackRow').hidden=S.opts.mode!=='inplace';store.set('opts',S.opts);
+}
+function signOut(why){S.auth=null;S.user=null;S.mine=[];S.extra=[];S.picked.clear();store.del('auth');show('setup');msg('#setupMsg',why||'Signed out.',why?'err':'ok')}
+
+/* ---------- adding by link or title ---------- */
+const UUID=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const short=s=>s.length>48?s.slice(0,45)+'…':s;
+function addExtra(p){const i=S.extra.findIndex(x=>x.id===p.id);if(i>=0)S.extra[i]=p;else S.extra.unshift(p)}
+async function addLines(){
+  const lines=$('#addBox').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!lines.length){msg('#addMsg','Paste a link or a playlist title first.','err');return}
+  const btn=$('#addGo');btn.disabled=true;msg('#addMsg','Looking up '+lines.length+(lines.length===1?' line':' lines')+'…');
+  const out=[],sugg=[];const ok=t=>out.push({t}),bad=t=>out.push({t,bad:true});
+  try{
+    for(const line of lines){
+      const m=UUID.exec(line);
+      if(!m&&/tidal\./i.test(line)&&/\/(album|track|artist|video|mix)\//i.test(line)){bad('“'+short(line)+'” isn’t a playlist link.');continue}
+      if(m){
+        const id=m[0].toLowerCase();
+        try{const p=await getPl(id);addExtra(p);S.picked.add(p.id);ok('Added “'+p.name+'”'+(p.owned?'.':' (not yours, so a fixed copy will be saved).'))}
+        catch(e){if(e instanceof AuthErr)throw e;bad('Couldn’t open “'+short(line)+'”: '+e.message)}
+        continue;
+      }
+      if(/^https?:|tidal\.link/i.test(line)){bad('No playlist ID in “'+short(line)+'”. In TIDAL, open the playlist, tap Share, then Copy link, and paste that.');continue}
+      const n=norm(line),all=[...S.mine,...S.extra];
+      let hits=all.filter(p=>norm(p.name)===n);if(!hits.length)hits=all.filter(p=>norm(p.name).includes(n));
+      if(hits.length===1||(hits.length>1&&hits.every(p=>norm(p.name)===n))){hits.forEach(p=>S.picked.add(p.id));ok('Selected “'+hits.map(p=>p.name).join('”, “')+'”.')}
+      else if(hits.length>1)sugg.push({q:line,list:hits.slice(0,8)});
+      else{const found=await searchPls(line);if(found.length)sugg.push({q:line,list:found,pub:true});else bad('No playlist called “'+line+'” found.')}
+    }
+    if(!out.some(x=>x.bad))$('#addBox').value='';
+  }catch(e){if(e instanceof AuthErr){signOut(e.message);return}bad(e.message)}
+  finally{btn.disabled=false}
+  notes(out);renderSugg(sugg);renderPicker();
+}
+
+/* ---------- example data ---------- */
+function demo(){
+  const T=(id,title,version,artist,album,type,date,tags,extra)=>Object.assign({id,title,version,isrc:'',dur:240,explicit:false,pop:.5,tags,artistIds:[artist],artists:[artist],album:{id:'a'+id,title:album,type,date,version:'',tags}},extra||{});
+  const H=['HIRES_LOSSLESS','LOSSLESS'],L=['LOSSLESS'],St=[];
+  const g1={pl:{id:'d1',name:'Road trip',owned:true},items:new Array(42).fill(0).map((_,i)=>({id:'x'+i,type:'tracks',itemId:'i'+i})),rows:[
+    {kind:'live',from:T('1','Northbound','Live at the Fillmore','The Harbor Lights','Live at the Fillmore','ALBUM','2021-05-02',L),to:T('2','Northbound','','The Harbor Lights','Coastline','ALBUM','2019-03-15',H),conf:'high',why:'TIDAL labels this version “Live at the Fillmore”.',action:'swap',sel:true},
+    {kind:'live',from:T('3','Paper Moons','Live','Mara Quinn','Paper Moons Tour (Live)','ALBUM','2018-10-01',L),to:T('4','Paper Moons','','Mara Quinn','Paper Moons','ALBUM','2016-06-10',L),conf:'high',why:'TIDAL labels this version “Live”.',action:'swap',sel:true},
+    {kind:'res',from:T('5','Glass House','','Static Bloom','Glass House','ALBUM','2014-02-20',L),to:T('6','Glass House','','Static Bloom','Glass House (Deluxe)','ALBUM','2014-02-20',H),conf:'high',same:true,action:'swap',sel:true},
+    {kind:'orig',from:T('12','Desert Road','','Prairie Wind','Desert Road (2021 Version)','SINGLE','2021-04-09',H),to:T('13','Desert Road','','Prairie Wind','Prairie Wind','ALBUM','1971-11-01',H),conf:'high',year:1971,fromYear:2021,outside:true,rl:'1960\u20131999',action:'swap',sel:true},
+    {kind:'live',from:T('7','Undertow','Live','Velvet Ash','Live in Berlin','ALBUM','2012-09-09',L),to:null,rangeMiss:true,rl:'1960\u20131999'}]};
+  const g2={pl:{id:'d2',name:'Sunday slow',owned:false},items:new Array(18).fill(0).map((_,i)=>({id:'y'+i,type:'tracks',itemId:'j'+i})),rows:[
+    {kind:'res',from:T('8','Slow Light','','Juno Park','Lanterns','ALBUM','2009-04-04',St),to:T('9','Slow Light','','Juno Park','Lanterns (Remastered)','ALBUM','2020-04-04',H),conf:'medium',same:false,action:'swap',sel:false},
+    {kind:'live',from:T('10','Ferris','Live from the Studio','Mara Quinn','Ferris (Live Session)','SINGLE','2017-01-01',L),to:T('11','Ferris','','Mara Quinn','Paper Moons','ALBUM','2016-06-10',L),conf:'high',why:'TIDAL labels this version “Live from the Studio”.',action:'remove',sel:false},
+    {kind:'range',from:T('14','Neon Rain','','Juno Park','City Lights','ALBUM','2015-08-21',L),to:null,fromYear:2015,action:'remove',sel:false,rl:'1960\u20131999'}]};
+  S.results=[g1,g2];S.demo=true;S.demoRange='1960\u20131999';S.stopped=false;S.filter='all';renderReview();show('review');
+}
+
+/* ---------- events ---------- */
+$('#signin').addEventListener('click',()=>startLogin().catch(e=>msg('#setupMsg',e.message,'err')));
+$('#cid').addEventListener('keydown',e=>{if(e.key==='Enter')startLogin().catch(x=>msg('#setupMsg',x.message,'err'))});
+async function copyText(btn,text,selEl){try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}catch(e){if(selEl.select)selEl.select();else{const r=document.createRange();r.selectNodeContents(selEl);const s=getSelection();s.removeAllRanges();s.addRange(r)}btn.textContent='Selected'}setTimeout(()=>{btn.textContent='Copy'},2000)}
+function syncSignin(){$('#scSearch').checked=scopeOpt.search;$('#scUser').checked=scopeOpt.user;$('#scopeTxt').textContent=scopes();$('#echoScopes').textContent=scopes();$('#echoRuri').textContent=$('#ruri').value.trim()||'(empty)';$('#echoCid').textContent=$('#cid').value.trim()||'(empty)';$('#resetRuri').hidden=$('#ruri').value.trim()===pageUri}
+$('#copyRuri').addEventListener('click',()=>copyText($('#copyRuri'),$('#ruri').value.trim(),$('#ruri')));
+$('#copyScopes').addEventListener('click',()=>copyText($('#copyScopes'),scopes(),$('#scopeTxt')));
+$('#ruri').addEventListener('input',()=>{redirectUri=$('#ruri').value.trim();store.set('ruri',redirectUri);syncSignin()});
+$('#resetRuri').addEventListener('click',()=>{$('#ruri').value=pageUri;redirectUri=pageUri;store.del('ruri');syncSignin()});
+$('#cid').addEventListener('input',syncSignin);
+[['scSearch','search'],['scUser','user']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{scopeOpt[k]=e.target.checked;try{localStorage.setItem('studioswap.scopes',JSON.stringify(scopeOpt))}catch(x){}syncSignin();if(k==='search'&&!e.target.checked)msg('#setupMsg','Without search.read, live tracks can\u2019t be matched to studio versions. Quality upgrades still work.','err')}));
+$('#manualGo').addEventListener('click',async()=>{const v=$('#manualUrl').value;if(!v.trim()){msg('#setupMsg','Paste the address first.','err');return}const c=$('#cid').value.trim();if(c){S.cid=c;store.set('cid',c)}msg('#setupMsg','Finishing sign-in…');try{await finishLogin(v);$('#manualUrl').value='';await connect()}catch(e){msg('#setupMsg',e.message,'err')}});
+$('#demoBtn').addEventListener('click',demo);
+$('#diagCopy').addEventListener('click',async()=>{const t='Studio Swap problem details ('+new Date().toString()+')\n'+S.log.join('\n');try{await navigator.clipboard.writeText(t);$('#diagCopy').textContent='Copied'}catch(e){const r=document.createRange();r.selectNodeContents($('#diagLog'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#diagCopy').textContent='Selected, now copy'}setTimeout(()=>{$('#diagCopy').textContent='Copy details'},2500)});
+$('#signout').addEventListener('click',()=>signOut());
+$('#plist').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?S.picked.add(id):S.picked.delete(id);updateBar()});
+$('#filter').addEventListener('input',renderPicker);
+$('#selAll').addEventListener('click',()=>{document.querySelectorAll('#plist input[data-id]').forEach(i=>S.picked.add(i.dataset.id));renderPicker()});
+$('#selNone').addEventListener('click',()=>{S.picked.clear();renderPicker()});
+$('#addGo').addEventListener('click',addLines);
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=S.sugg[+b.dataset.s],p=s.list[+b.dataset.k];addExtra(p);S.picked.add(p.id);b.disabled=true;msg('#addMsg','Added “'+p.name+'”.','ok');renderPicker()});
+const optEl={oLive:'live',oOrig:'orig',oRes:'res',oRem:'remaster',oBack:'backup'};
+Object.keys(optEl).forEach(k=>$('#'+k).addEventListener('change',e=>{S.opts[optEl[k]]=e.target.checked;if(!S.opts.live&&!S.opts.res&&!S.opts.orig){S.opts[optEl[k]]=true;e.target.checked=true;dialog('Keep one fix turned on','<p>Studio Swap needs at least one kind of fix to look for.</p>','OK',null)}syncOpts()}));
+$('#yrFrom').addEventListener('input',e=>{const v=+e.target.value;S.opts.from=v;if(v>S.opts.to)S.opts.to=v;syncOpts()});
+$('#yrTo').addEventListener('input',e=>{const v=+e.target.value;S.opts.to=v;if(v<S.opts.from)S.opts.from=v;syncOpts()});
+function setYear(k,v){v=Math.max(YMIN,Math.min(YMAX,Math.round(v)));S.opts[k]=v;if(k==='from'&&v>S.opts.to)S.opts.to=v;if(k==='to'&&v<S.opts.from)S.opts.from=v;syncOpts()}
+let holdT=null;const stopHold=()=>{clearTimeout(holdT);clearInterval(holdT);holdT=null};
+document.querySelectorAll('.sb').forEach(b=>{
+  const step=()=>setYear(b.dataset.k,S.opts[b.dataset.k]+(+b.dataset.d));
+  b.addEventListener('pointerdown',e=>{e.preventDefault();step();stopHold();holdT=setTimeout(()=>{holdT=setInterval(()=>{if(b.disabled)return stopHold();step()},70)},420)});
+  ['pointerup','pointerleave','pointercancel','blur'].forEach(ev=>b.addEventListener(ev,stopHold));
+  b.addEventListener('click',e=>{if(e.detail===0)step()});
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+[['yrFromN','from'],['yrToN','to']].forEach(([id,k])=>{const i=$('#'+id);
+  i.addEventListener('change',()=>{const v=parseInt(i.value,10);if(isNaN(v))syncOpts();else setYear(k,v)});
+  i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()});
+  i.addEventListener('blur',()=>syncOpts());
+});
+$('#yrAny').addEventListener('click',()=>{S.opts.from=YMIN;S.opts.to=YMAX;syncOpts()});
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',e=>{S.opts.mode=e.target.value;syncOpts()}));
+$('#actBtn').addEventListener('click',()=>{
+  if(S.view==='pick')scan();
+  else if(S.view==='review'){
+    if(S.demo){dialog('This is an example','<p>Sign in with your TIDAL account to scan and fix your real playlists.</p>','Got it',null);return}
+    const jobs=plan();
+    dialog('Apply '+jobs.reduce((n,j)=>n+j.sw.length,0)+' changes?','<ul>'+jobs.map(j=>'<li><b>'+esc(j.g.pl.name)+'</b>: '+j.sw.length+(j.sw.length===1?' change':' changes')+', '+(isCopy(j.g)?'saved as a new playlist':'edited in place'+(S.opts.backup?' after a backup':''))+'</li>').join('')+'</ul><p>Keep this page open until it finishes.</p>','Apply changes',apply);
+  }
+});
+$('#dlgNo').addEventListener('click',closeDlg);
+$('#dlgYes').addEventListener('click',()=>{const f=S.onYes;closeDlg();if(f)f()});
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').hidden)closeDlg()});
+$('#stopBtn').addEventListener('click',()=>{S.cancel=true;$('#workText').textContent='Stopping after this track…'});
+$('#groups').addEventListener('change',e=>{const i=e.target;if(i.dataset.g==null)return;S.results[+i.dataset.g].rows[+i.dataset.r].sel=i.checked;const g=S.results[+i.dataset.g];const b=document.querySelector('[data-all="'+i.dataset.g+'"]');if(b)b.textContent=g.rows.filter(r=>r.to).every(r=>r.sel)?'Select none':'Select all';updateBar()});
+$('#groups').addEventListener('click',e=>{const b=e.target.closest('[data-all]');if(!b)return;const g=S.results[+b.dataset.all],rs=g.rows.filter(r=>r.to),v=!rs.every(r=>r.sel);rs.forEach(r=>r.sel=v);renderReview()});
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;S.filter=b.dataset.f;renderReview()});
+$('#backPick').addEventListener('click',()=>{if(S.demo){S.demo=false;show(S.auth?'pick':'setup')}else show('pick')});
+$('#again').addEventListener('click',scan);
+$('#toPick').addEventListener('click',async()=>{show('pick');try{S.mine=await getMine();renderPicker()}catch(e){}});
+window.addEventListener('beforeunload',e=>{if(S.busy){e.preventDefault();e.returnValue=''}});
+
+/* ---------- start ---------- */
+async function connect(){
+  show('pick');$('#plist').innerHTML='<li class="empty">Loading your playlists…</li>';
+  try{await getMe()}catch(e){if(e instanceof AuthErr){signOut(e.message);return}S.user={id:null,name:'your account',cc:'US'}}
+  renderAcct();show('pick');
+  try{S.mine=await getMine()}catch(e){if(e instanceof AuthErr){signOut(e.message);return}msg('#addMsg','Couldn’t load your playlists: '+e.message+' You can still paste links above.','err')}
+  renderPicker();
+}
+async function init(){
+  $('#ruri').value=redirectUri;$('#cid').value=S.cid;syncOpts();syncSignin();
+  if(!window.isSecureContext)$('#httpsNote').hidden=false;
+  const p=new URLSearchParams(location.search);
+  if(p.has('code')||p.has('error')){
+    show('setup');msg('#setupMsg','Finishing sign-in…');
+    const href=location.href;history.replaceState(null,'',location.pathname);
+    try{await finishLogin(href)}catch(e){msg('#setupMsg',e.message,'err');return}
+  }
+  if(S.auth)await connect();
+  else{
+    show('setup');
+    const pk=store.get('pkce',null);
+    if(pk&&pk.t&&Date.now()-pk.t<60*60*1000&&!p.has('code')){$('#help11102').open=true;msg('#setupMsg','Your last sign-in didn\u2019t come back here. If TIDAL showed \u201cSomething went wrong\u201d, check the three things below, then try again.','err')}
+  }
+}
+init();
+}
+</script>
+</body>
+</html>

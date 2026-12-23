@@ -132,6 +132,12 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
 .notes li::before{content:"";position:absolute;left:4px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--st)}
 .notes li.bad{color:var(--live)}.notes li.bad::before{background:var(--live)}
 .help{margin-top:16px;border-top:1px solid var(--line)}
+.setupbox{margin-top:22px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px 14px}
+.setupbox>summary{cursor:pointer;font-weight:600;min-height:52px;display:flex;align-items:center;list-style:none}
+.setupbox>summary::-webkit-details-marker{display:none}
+.setupbox>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.setupbox[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+.steps1{margin:4px 0 6px;padding-left:22px;display:grid;gap:8px;color:var(--ink)}
 .help summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px;list-style-position:outside}
 .help ol{margin:0 0 12px;padding-left:22px;display:grid;gap:8px}
 .help p{margin:0 0 10px;color:var(--mute)}
@@ -155,14 +161,23 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
 <div class="page" id="pgSwap" role="tabpanel" aria-labelledby="tabSwap">
 <section class="sec" id="vSetup" hidden>
   <div class="wrap">
-    <h2>Connect your TIDAL account</h2>
-    <p class="lead">TIDAL lets personal tools edit your playlists once you register a free developer app. It takes a few minutes, once. Nothing changes in your playlists until you review the swaps and tap Apply.</p>
-    <label class="fld"><span>TIDAL Client ID</span><input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Client ID"></label>
-    <div class="fld"><label for="ruri">Redirect address</label>
+    <h2 id="setupH">Sign in to TIDAL</h2>
+    <p class="lead" id="setupLead">One tap. You sign in on TIDAL's own page and come straight back here. Nothing changes in your playlists until you review and tap Apply.</p>
+    <button class="btn primary wide" id="signin" type="button">Sign in with TIDAL</button>
+    <p class="msg" id="setupMsg" role="status" aria-live="polite"></p>
+    <details class="setupbox" id="setupBox">
+      <summary id="setupSum">App settings</summary>
+      <ol class="steps1" id="firstSteps">
+        <li>Open <a href="https://developer.tidal.com/dashboard" rel="noopener">developer.tidal.com</a>, sign in with your TIDAL account and create an app. Any name works.</li>
+        <li>In the app, add this page's address as a redirect URI. Tap Copy below to get it.</li>
+        <li>Turn on the scopes listed below, then copy the app's Client ID (not the secret) into the box.</li>
+      </ol>
+      <label class="fld"><span>TIDAL Client ID</span><input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Client ID"></label>
+      <div class="fld"><label for="ruri">Redirect address</label>
       <div class="copyrow"><input type="text" id="ruri" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url"><button class="btn ghost sm" id="copyRuri" type="button">Copy</button></div>
       <small class="hint">Must match a redirect URI in your TIDAL app character for character, including https:// and the slash at the end. <button class="linkbtn inl" id="resetRuri" type="button">Reset to this page</button></small>
     </div>
-    <fieldset class="perm">
+      <fieldset class="perm">
       <legend>Permissions to ask TIDAL for</legend>
       <small class="hint">Every one ticked here must also be turned on in your TIDAL app's scopes, or TIDAL shows “Something went wrong” (11102).</small>
       <div class="pgrid">
@@ -173,9 +188,11 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
       </div>
       <div class="copyrow sm"><code id="scopeTxt"></code><button class="btn ghost sm" id="copyScopes" type="button">Copy</button></div>
     </fieldset>
-    <button class="btn primary wide" id="signin" type="button">Sign in with TIDAL</button>
-    <p class="msg" id="setupMsg" role="status" aria-live="polite"></p>
-    <details class="help" id="help11102">
+      <div class="fld" id="linkRow" hidden><span>One-tap link for your other devices</span>
+        <div class="copyrow"><code id="cidLink"></code><button class="btn ghost sm" id="copyLink" type="button">Copy</button></div>
+        <small class="hint">Open this link once on another phone, tablet or computer and its sign-in is one tap too. It only holds your app's Client ID, which isn't a secret.</small>
+      </div>
+      <details class="help" id="help11102">
       <summary>TIDAL says “Something went wrong” (11102)?</summary>
       <p>That screen means TIDAL didn't accept the sign-in request for your app. Open your app on developer.tidal.com and check:</p>
       <ol>
@@ -185,21 +202,12 @@ input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
       </ol>
       <p>After saving changes in the dashboard, wait a minute, then tap Sign in with TIDAL again.</p>
     </details>
-    <details class="help">
-      <summary>How to get a Client ID</summary>
-      <ol>
-        <li>Open <a href="https://developer.tidal.com" rel="noopener">developer.tidal.com</a> and sign in with your TIDAL account.</li>
-        <li>Open the Dashboard and create a new app. Any name works, for example Studio Swap.</li>
-        <li>In the app's settings, add the redirect address shown above as a redirect URI, exactly as written, and save.</li>
-        <li>In the app's scopes, turn on every permission ticked above.</li>
-        <li>Copy the Client ID and paste it above. You don't need the Client Secret.</li>
-      </ol>
-    </details>
-    <details class="help">
+      <details class="help">
       <summary>Sign-in didn't come back to this page?</summary>
       <p>After approving in TIDAL, copy the whole address from your browser's address bar, paste it here and tap Finish.</p>
       <textarea id="manualUrl" rows="3" placeholder="https://…?code=…&amp;state=…"></textarea>
       <button class="btn ghost" id="manualGo" type="button">Finish sign-in</button>
+    </details>
     </details>
     <p class="note" id="httpsNote" hidden>This page needs to be opened from an https address (for example GitHub Pages) for TIDAL sign-in to work.</p>
     <button class="linkbtn" id="demoBtn" type="button">See example results first</button>
@@ -480,7 +488,7 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
   <div class="wrap">
     <h2>Sign in first</h2>
     <p class="ulead">Ultimate builds new playlists from your TIDAL playlists, so it uses the same sign-in as Studio Swap.</p>
-    <button class="btn primary wide" id="uGoSign" type="button">Go to sign-in</button>
+    <button class="btn primary wide" id="uGoSign" type="button">Sign in with TIDAL</button>
   </div>
 </section>
 
@@ -574,27 +582,21 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
   <div class="wrap">
     <h2>Sign in to TIDAL first</h2>
     <p class="ulead">This page finds your Discogs albums on TIDAL and saves the playlist there, so it uses the same TIDAL sign-in as Studio Swap.</p>
-    <button class="btn primary wide" id="dGoSign" type="button">Go to sign-in</button>
+    <button class="btn primary wide" id="dGoSign" type="button">Sign in with TIDAL</button>
   </div>
 </section>
 
 <section class="sec" id="dConnect" hidden>
   <div class="wrap">
     <h2>Connect Discogs</h2>
-    <p class="ulead">Paste your Discogs token, or just type your username if your collection is public. Discogs doesn't offer a password sign-in for tools like this, so the token is the one-step way in.</p>
-    <label class="fld"><span>Personal token</span><input type="password" id="dTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Discogs token"></label>
-    <label class="fld"><span>Username</span><input type="text" id="dUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Only needed without a token"></label>
+    <p class="ulead">Type your Discogs username. That's all it takes if your collection is public.</p>
+    <label class="fld"><span>Discogs username</span><input type="text" id="dUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Your Discogs username"></label>
+    <details class="help" id="dTokBox"><summary>Private collection, folders or lists? Add a token</summary>
+      <p>Discogs only shares private items, and folders other than All, with a personal token. Open <a href="https://www.discogs.com/settings/developers" rel="noopener">discogs.com/settings/developers</a>, tap Generate new token, and paste it here. It stays on this device and is only sent to Discogs.</p>
+      <label class="fld"><span>Personal token</span><input type="password" id="dTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Discogs token"></label>
+    </details>
     <button class="btn primary wide" id="dGo" type="button">Connect Discogs</button>
     <ul class="notes" id="dConnMsg" role="status" aria-live="polite"></ul>
-    <details class="help">
-      <summary>How to get a Discogs token</summary>
-      <ol>
-        <li>Open <a href="https://www.discogs.com/settings/developers" rel="noopener">discogs.com/settings/developers</a> while signed in to Discogs.</li>
-        <li>Tap Generate new token.</li>
-        <li>Copy the token and paste it above.</li>
-      </ol>
-      <p>The token stays on this device and is only ever sent to Discogs. You can delete it on that same page at any time. It also lets private collections, folders, want lists and lists load, and makes loading faster.</p>
-    </details>
   </div>
 </section>
 
@@ -628,7 +630,6 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
     <div class="steps ustep" id="dNWrap">
       <div class="step"><span class="sl">Top songs</span><button type="button" class="sb" data-dn="-1" aria-label="One fewer song per album">&minus;</button><input type="number" id="dN" inputmode="numeric" min="1" max="10" aria-label="Songs per album"><button type="button" class="sb" data-dn="1" aria-label="One more song per album">+</button></div>
     </div>
-    <label class="opt"><b>Also save a backup copy</b><small>Saves a second, unlisted copy of the playlist in TIDAL, marked as a backup with the date.</small><input type="checkbox" class="vis" id="dBack" role="switch"><span class="sw" aria-hidden="true"></span></label>
     <p class="note">Song popularity comes from TIDAL's own popularity score for every track, based on listening on TIDAL.</p>
   </div>
 </section>
@@ -648,7 +649,7 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
     <div class="headrow"><h2 id="dResT">Your playlist</h2><button class="linkbtn" id="dBackPick" type="button">Back to albums</button></div>
     <div class="sum"><div class="big" id="dNn">0</div><p id="dNP"></p></div>
     <div id="dSaveRes" aria-live="polite"></div>
-    <div class="dtools"><button class="btn ghost sm" id="dCsv" type="button">Download a backup file (.csv)</button></div>
+    <div class="dtools"><button class="btn ghost sm" id="dCsv" type="button">Download the song list (.csv)</button></div>
     <details class="help" id="dNF" hidden><summary id="dNFs"></summary><ul class="res" id="dNFl"></ul></details>
     <div id="dPrev"></div>
     <button class="linkbtn" id="dMore" type="button" hidden>Show more</button>
@@ -677,7 +678,7 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
 </style>
 <footer class="wrap foot">
   <p>Runs entirely in your browser. Your sign-ins are kept on this device only and go nowhere but TIDAL and Discogs.</p>
-  <p>Studio Swap 4.0 · Not made by or affiliated with TIDAL or Discogs.</p>
+  <p>Studio Swap 4.1 · Not made by or affiliated with TIDAL or Discogs.</p>
   <details class="diag" id="diag" hidden><summary>Problem details</summary><p>If something fails, copy this and share it with whoever is helping you. It never includes your sign-in.</p><pre id="diagLog"></pre><button class="btn ghost sm" id="diagCopy" type="button">Copy details</button></details>
 </footer>
 
@@ -696,7 +697,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k,d){try{const v=localStorage.getItem('studioswap.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('studioswap.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('studioswap.'+k)}catch(e){}}};
-const S={cid:store.get('cid',''),auth:store.get('auth',null),user:null,cc:'US',mine:[],extra:[],picked:new Set(),opts:Object.assign({live:true,orig:true,res:true,remaster:true,mode:'inplace',backup:true,from:1940,to:new Date().getFullYear()},store.get('opts',{})),results:[],view:'',demo:false,cancel:false,filter:'all',busy:false,log:[]};
+const BUILT_IN_CLIENT_ID='';
+const S={cid:store.get('cid','')||BUILT_IN_CLIENT_ID,auth:store.get('auth',null),user:null,cc:'US',mine:[],extra:[],picked:new Set(),opts:Object.assign({live:true,orig:true,res:true,remaster:true,mode:'inplace',backup:true,from:1940,to:new Date().getFullYear()},store.get('opts',{})),results:[],view:'',demo:false,cancel:false,filter:'all',busy:false,log:[]};
 const pageUri=location.origin+location.pathname.replace(/index\.html?$/i,'');
 let redirectUri=store.get('ruri',pageUri)||pageUri;
 
@@ -709,7 +711,7 @@ const b64u=bytes=>{let s='';for(const b of bytes)s+=String.fromCharCode(b);retur
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return b64u(a)};
 async function startLogin(){
   const cid=$('#cid').value.trim();
-  if(!cid){msg('#setupMsg','Paste your Client ID first.','err');$('#cid').focus();return}
+  if(!cid){setTab('swap',false);show('setup');$('#setupBox').open=true;msg('#setupMsg','First time only: follow the three steps below and paste your Client ID.','err');$('#cid').focus();return}
   if(!window.isSecureContext||!window.crypto||!crypto.subtle){msg('#setupMsg','Open this page from an https address to sign in.','err');return}
   S.cid=cid;store.set('cid',cid);
   const verifier=rnd(64);
@@ -717,7 +719,7 @@ async function startLogin(){
   const state=rnd(16);
   const ru=$('#ruri').value.trim();if(!/^(https:\/\/\S+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/\S*)$/i.test(ru)){msg('#setupMsg','The redirect address has to start with https:// and have no spaces.','err');$('#ruri').focus();return}
   redirectUri=ru;store.set('ruri',ru);
-  store.set('pkce',{verifier,state,redirectUri,t:Date.now()});
+  store.set('pkce',{verifier,state,redirectUri,t:Date.now(),tab:S.tab||'swap'});
   location.assign(AUTH_URL+'?'+new URLSearchParams({response_type:'code',client_id:cid,redirect_uri:redirectUri,scope:scopes(),code_challenge_method:'S256',code_challenge:challenge,state}));
 }
 async function finishLogin(href){
@@ -730,7 +732,7 @@ async function finishLogin(href){
   const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'authorization_code',client_id:S.cid,code,redirect_uri:pk.redirectUri,code_verifier:pk.verifier})});
   const txt=await r.text().catch(()=>'');let j={};try{j=JSON.parse(txt)}catch(e){}
   if(!r.ok||!j.access_token){logErr('POST',TOKEN_URL,r.status,j.error_description||j.error||txt.slice(0,160));throw new Error('Sign-in failed at the token step ('+r.status+(j.error_description||j.error?': '+(j.error_description||j.error):'')+'). Check that the Client ID and the redirect address in your TIDAL app match this page exactly.')}
-  saveTok(j);store.del('pkce');
+  saveTok(j);store.del('pkce');S.returnTab=pk.tab||null;
 }
 function saveTok(j){const o=S.auth||{},u=j.user||{};S.auth={access:j.access_token,refresh:j.refresh_token||o.refresh||null,exp:Date.now()+((+j.expires_in||3600)-60)*1000,uid:String(j.user_id||u.userId||u.id||o.uid||'')||null,cc:u.countryCode||o.cc||null};store.set('auth',S.auth)}
 let refreshing=null;
@@ -738,8 +740,10 @@ function refreshTok(){
   if(!refreshing)refreshing=(async()=>{
     if(!S.auth||!S.auth.refresh)throw new AuthErr();
     const r=await fetch(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:S.auth.refresh,client_id:S.cid})}).catch(()=>null);
-    const j=r?await r.json().catch(()=>({})):{};
-    if(!r||!r.ok||!j.access_token)throw new AuthErr();
+    if(!r)throw new Error('Couldn\u2019t reach TIDAL. Check your connection and try again.');
+    if(r.status>=500)throw new Error('TIDAL\u2019s sign-in service is busy. Try again in a moment.');
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.access_token)throw new AuthErr('Your TIDAL sign-in has expired. Tap Sign in with TIDAL to continue.');
     saveTok(j);
   })().finally(()=>{refreshing=null});
   return refreshing;
@@ -1166,7 +1170,7 @@ function syncOpts(){
   $('#mIn').checked=S.opts.mode==='inplace';$('#mCopy').checked=S.opts.mode==='copy';
   $('#oRemRow').hidden=!S.opts.res;$('#oBackRow').hidden=S.opts.mode!=='inplace';store.set('opts',S.opts);
 }
-function signOut(why){D.cache=new Map();D.res=null;D.saved=null;if(D.view!=='connect')D.view=D.me?'pick':'connect';U.items=null;U.cache={};U.ji=null;U.ranked=[];U.saved=null;U.view='pick';S.auth=null;S.user=null;S.mine=[];S.extra=[];S.picked.clear();store.del('auth');show('setup');msg('#setupMsg',why||'Signed out.',why?'err':'ok')}
+function signOut(why){setTimeout(syncSignin,0);D.cache=new Map();D.res=null;D.saved=null;if(D.view!=='connect')D.view=D.me?'pick':'connect';U.items=null;U.cache={};U.ji=null;U.ranked=[];U.saved=null;U.view='pick';S.auth=null;S.user=null;S.mine=[];S.extra=[];S.picked.clear();store.del('auth');show('setup');msg('#setupMsg',why||'Signed out.',why?'err':'ok')}
 
 /* ---------- adding by link or title ---------- */
 const UUID=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1431,7 +1435,7 @@ async function saveUlt(){
 
 /* ---------- Discogs ---------- */
 const DG='https://api.discogs.com';
-const D={user:store.get('dgUser',''),tok:store.get('dgTok',''),me:null,opts:Object.assign({src:'collection',folder:0,list:null,mode:'top',n:3,backup:true,sort:'artist'},store.get('dgOpts',{})),folders:[],lists:[],albums:[],sel:new Set(),view:'connect',cache:new Map(),busy:false,connecting:false,res:null,saved:null,lim:0};
+const D={user:store.get('dgUser',''),tok:store.get('dgTok',''),me:null,opts:Object.assign({src:'collection',folder:0,list:null,mode:'top',n:3,sort:'artist'},store.get('dgOpts',{})),folders:[],lists:[],albums:[],sel:new Set(),view:'connect',cache:new Map(),busy:false,connecting:false,res:null,saved:null,lim:0};
 const saveD=()=>store.set('dgOpts',D.opts);
 class DgErr extends Error{constructor(st,m){super(m);this.status=st}}
 let dgNext=0;
@@ -1451,8 +1455,7 @@ async function dg(path,params,onWait){
 }
 function dgMsg(e){
   if(e instanceof DgErr){
-    if(e.status===401)return D.tok?'Discogs didn\u2019t accept that token. Generate a new one at discogs.com/settings/developers and paste it again.':'That\u2019s private on Discogs. Add your personal token to load it.';
-    if(e.status===403)return 'That\u2019s private on Discogs. Add your own personal token to load it.';
+    if(e.status===401||e.status===403){if(!D.tok)setTimeout(()=>{const b=$('#dTokBox');if(b)b.open=true},0);return D.tok?'Discogs didn\u2019t accept that token. Generate a new one at discogs.com/settings/developers and paste it again.':'That\u2019s private on Discogs, so it needs a personal token. Add one below.'}
     if(e.status===404)return 'Discogs couldn\u2019t find that'+(D.user?' for \u201c'+D.user+'\u201d':'')+'. Check the username.';
   }
   return e.message;
@@ -1492,7 +1495,7 @@ function syncDOpts(){
   $('#dMTop').checked=o.mode==='top';$('#dMAll').checked=o.mode==='all';$('#dNWrap').hidden=o.mode!=='top';
   if(document.activeElement!==$('#dN'))$('#dN').value=o.n;
   document.querySelectorAll('.sb[data-dn]').forEach(b=>{b.disabled=+b.dataset.dn<0?o.n<=1:o.n>=10});
-  $('#dBack').checked=o.backup;$('#dSort').value=o.sort;
+  $('#dSort').value=o.sort;
 }
 function setDN(v){if(isNaN(v))return syncDOpts();D.opts.n=Math.max(1,Math.min(10,Math.round(v)));saveD();syncDOpts()}
 async function dgStart(){
@@ -1511,7 +1514,7 @@ async function dgStart(){
 }
 async function dgConnect(){
   const tok=$('#dTok').value.trim(),user=$('#dUser').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?discogs\.com\/(user\/)?/i,'').replace(/[/?#].*$/,'');
-  if(!tok&&!user){uNotes('#dConnMsg',[{t:'Paste your token, or type your username if your collection is public.',bad:true}]);return}
+  if(!tok&&!user){uNotes('#dConnMsg',[{t:'Type your Discogs username.',bad:true}]);$('#dUser').focus();return}
   D.tok=tok;D.user=user;D.me=null;const b=$('#dGo');b.disabled=true;b.textContent='Connecting\u2026';uNotes('#dConnMsg',[]);D.connecting=true;
   try{await dgStart()}catch(e){showD('connect');uNotes('#dConnMsg',[{t:dgMsg(e),bad:true}])}
   D.connecting=false;b.disabled=false;b.textContent='Connect Discogs';
@@ -1532,7 +1535,10 @@ async function dgLoad(){
       arr.forEach(add);pages=d.pagination&&d.pagination.pages||1;total=d.pagination&&d.pagination.items||out.length;page++;
       $('#dAlbums').innerHTML='<li class="empty">Loading albums from Discogs\u2026 '+out.length.toLocaleString()+' of '+total.toLocaleString()+'</li>';
     }while(page<=pages&&page<=200);
-  }catch(e){D.busy=false;D.albums=[];D.sel=new Set();renderDAlbums();uNotes('#dPickMsg',[{t:e instanceof Stopped?'Stopped.':dgMsg(e),bad:true}]);return}
+  }catch(e){
+    D.busy=false;D.albums=[];D.sel=new Set();
+    if(!D.tok&&e instanceof DgErr&&(e.status===401||e.status===403)){D.me=null;showD('connect');$('#dTokBox').open=true;uNotes('#dConnMsg',[{t:'That part of your Discogs account is private, so it needs a personal token. Add it below and tap Connect Discogs.',bad:true}]);return}
+    renderDAlbums();uNotes('#dPickMsg',[{t:e instanceof Stopped?'Stopped.':dgMsg(e),bad:true}]);return}
   D.albums=out;D.sel=new Set(out.map(a=>a.id));D.busy=false;renderDAlbums();
 }
 function dSorted(){
@@ -1554,7 +1560,7 @@ async function dgEnter(){
   if(!S.auth){showD(D.view);return}
   syncDOpts();
   if(!D.me&&(D.user||D.tok)&&!D.connecting){
-    $('#dTok').value=D.tok;$('#dUser').value=D.tok?'':D.user;showD('connect');D.connecting=true;$('#dGo').disabled=true;$('#dGo').textContent='Connecting\u2026';
+    $('#dTok').value=D.tok;$('#dUser').value=D.user;$('#dTokBox').open=!!D.tok;showD('connect');D.connecting=true;$('#dGo').disabled=true;$('#dGo').textContent='Connecting\u2026';
     try{await dgStart()}catch(e){showD('connect');uNotes('#dConnMsg',[{t:dgMsg(e),bad:true}])}
     D.connecting=false;$('#dGo').disabled=false;$('#dGo').textContent='Connect Discogs';return;
   }
@@ -1663,7 +1669,7 @@ function renderDRes(){
     $('#dMore').textContent='Show '+Math.min(500,more).toLocaleString()+' more songs';
   }
   $('#dPrev').innerHTML=html;$('#dMore').hidden=more<=0;$('#dCsv').hidden=!r.songs.length;
-  if(!D.saved&&r.songs.length)$('#dSaveRes').innerHTML='<p class="hint">Saves a new playlist called \u201c'+esc(dName())+'\u201d'+(D.opts.backup?', plus a backup copy':'')+'.</p>';
+  if(!D.saved&&r.songs.length)$('#dSaveRes').innerHTML='<p class="hint">Saves a new playlist called \u201c'+esc(dName())+'\u201d.</p>';
   updateBar();
 }
 async function dSave(){
@@ -1674,7 +1680,6 @@ async function dSave(){
   const mk=async(nm,label,backup)=>{const id=await createPl(nm,desc);made.push({id,name:nm,backup});S.mine.unshift({id,name:nm,count:ids.length,owned:true});for(let i=0;i<ids.length;i+=20){b.textContent=label+' '+Math.min(i+20,ids.length).toLocaleString()+' of '+ids.length.toLocaleString()+'\u2026';await api('/playlists/'+id+'/relationships/items',{method:'POST',body:{data:ids.slice(i,i+20).map(x=>({id:x,type:'tracks'}))}})}};
   try{
     await mk(name,'Saving',false);
-    if(D.opts.backup)await mk(name+' (backup '+today()+')','Saving backup',true);
     D.saved=made;$('#dSaveRes').innerHTML=made.map(card).join('');
   }catch(e){
     if(e instanceof AuthErr){D.busy=false;setTab('swap',false);signOut(e.message);return}
@@ -1709,12 +1714,20 @@ function setTab(t,anim){
 $('#signin').addEventListener('click',()=>startLogin().catch(e=>msg('#setupMsg',e.message,'err')));
 $('#cid').addEventListener('keydown',e=>{if(e.key==='Enter')startLogin().catch(x=>msg('#setupMsg',x.message,'err'))});
 async function copyText(btn,text,selEl){try{await navigator.clipboard.writeText(text);btn.textContent='Copied'}catch(e){if(selEl.select)selEl.select();else{const r=document.createRange();r.selectNodeContents(selEl);const s=getSelection();s.removeAllRanges();s.addRange(r)}btn.textContent='Selected'}setTimeout(()=>{btn.textContent='Copy'},2000)}
-function syncSignin(){$('#scSearch').checked=scopeOpt.search;$('#scUser').checked=scopeOpt.user;$('#scopeTxt').textContent=scopes();$('#echoScopes').textContent=scopes();$('#echoRuri').textContent=$('#ruri').value.trim()||'(empty)';$('#echoCid').textContent=$('#cid').value.trim()||'(empty)';$('#resetRuri').hidden=$('#ruri').value.trim()===pageUri}
+function syncSignin(){
+  const has=!!$('#cid').value.trim();
+  $('#setupH').textContent=has?'Sign in to TIDAL':'Set up TIDAL sign-in';
+  $('#setupLead').textContent=has?'One tap. You sign in on TIDAL\u2019s own page and come straight back here. Nothing changes in your playlists until you review and tap Apply.':'A one-time step: TIDAL asks every app to be registered once. Follow the three steps below, and from then on signing in is a single tap.';
+  $('#firstSteps').hidden=has;$('#setupSum').textContent=has?'App settings':'One-time setup';
+  if(!has)$('#setupBox').open=true;
+  $('#linkRow').hidden=!has||$('#cid').value.trim()===BUILT_IN_CLIENT_ID;$('#cidLink').textContent=pageUri+'#cid='+encodeURIComponent($('#cid').value.trim());
+  $('#scSearch').checked=scopeOpt.search;$('#scUser').checked=scopeOpt.user;$('#scopeTxt').textContent=scopes();$('#echoScopes').textContent=scopes();$('#echoRuri').textContent=$('#ruri').value.trim()||'(empty)';$('#echoCid').textContent=$('#cid').value.trim()||'(empty)';$('#resetRuri').hidden=$('#ruri').value.trim()===pageUri}
 $('#copyRuri').addEventListener('click',()=>copyText($('#copyRuri'),$('#ruri').value.trim(),$('#ruri')));
 $('#copyScopes').addEventListener('click',()=>copyText($('#copyScopes'),scopes(),$('#scopeTxt')));
 $('#ruri').addEventListener('input',()=>{redirectUri=$('#ruri').value.trim();store.set('ruri',redirectUri);syncSignin()});
 $('#resetRuri').addEventListener('click',()=>{$('#ruri').value=pageUri;redirectUri=pageUri;store.del('ruri');syncSignin()});
-$('#cid').addEventListener('input',syncSignin);
+$('#cid').addEventListener('input',()=>{const v=$('#cid').value.trim();S.cid=v;if(v)store.set('cid',v);syncSignin()});
+$('#copyLink').addEventListener('click',()=>copyText($('#copyLink'),$('#cidLink').textContent,$('#cidLink')));
 [['scSearch','search'],['scUser','user']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{scopeOpt[k]=e.target.checked;try{localStorage.setItem('studioswap.scopes',JSON.stringify(scopeOpt))}catch(x){}syncSignin();if(k==='search'&&!e.target.checked)msg('#setupMsg','Without search.read, live tracks can\u2019t be matched to studio versions. Quality upgrades still work.','err')}));
 $('#manualGo').addEventListener('click',async()=>{const v=$('#manualUrl').value;if(!v.trim()){msg('#setupMsg','Paste the address first.','err');return}const c=$('#cid').value.trim();if(c){S.cid=c;store.set('cid',c)}msg('#setupMsg','Finishing sign-in…');try{await finishLogin(v);$('#manualUrl').value='';await connect()}catch(e){msg('#setupMsg',e.message,'err')}});
 $('#demoBtn').addEventListener('click',demo);
@@ -1779,7 +1792,8 @@ let swipe=null;
 document.addEventListener('touchstart',e=>{const el=e.target;swipe=(e.touches.length===1&&el.closest&&!el.closest('input[type=range],textarea,select,.filters,.dual,.dlg,.actbar'))?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!swipe)return;const c=e.changedTouches[0],dx=c.clientX-swipe.x,dy=c.clientY-swipe.y,dt=Date.now()-swipe.t;swipe=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<800)setTab(stepTab(dx<0?1:-1))},{passive:true});
 window.addEventListener('hashchange',()=>setTab(tabFromHash()));
-$('#uGoSign').addEventListener('click',()=>setTab('swap'));
+const quickSignIn=()=>startLogin().catch(e=>{setTab('swap',false);show('setup');msg('#setupMsg',e.message,'err')});
+$('#uGoSign').addEventListener('click',quickSignIn);
 $('#uList').addEventListener('change',e=>{const id=e.target.dataset.pid;if(!id)return;e.target.checked?U.sel.add(id):U.sel.delete(id);saveU();$('#uCount').textContent=U.sel.size?uChosen().length+' of '+S.mine.length+' selected':'0 of '+S.mine.length+' selected';updateBar()});
 $('#uFilter').addEventListener('input',renderUPick);
 $('#uAll').addEventListener('click',()=>{document.querySelectorAll('#uList input[data-pid]').forEach(i=>U.sel.add(i.dataset.pid));saveU();renderUPick()});
@@ -1796,7 +1810,7 @@ $('#uMore').addEventListener('click',()=>{U.showAll=true;renderRes()});
 $('#uBack').addEventListener('click',()=>{showU('pick');renderUPick()});
 
 /* Discogs events */
-$('#dGoSign').addEventListener('click',()=>setTab('swap'));
+$('#dGoSign').addEventListener('click',quickSignIn);
 $('#dGo').addEventListener('click',dgConnect);
 ['#dTok','#dUser'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')dgConnect()}));
 $('#dOut').addEventListener('click',()=>{D.tok='';D.user='';D.me=null;D.albums=[];D.sel=new Set();D.res=null;D.cache=new Map();store.del('dgTok');store.del('dgUser');$('#dTok').value='';$('#dUser').value='';uNotes('#dConnMsg',[]);showD('connect')});
@@ -1811,7 +1825,6 @@ $('#dAlbums').addEventListener('change',e=>{const id=e.target.dataset.aid;if(!id
 document.querySelectorAll('input[name=dMode]').forEach(r=>r.addEventListener('change',e=>{D.opts.mode=e.target.value;saveD();syncDOpts()}));
 document.querySelectorAll('.sb[data-dn]').forEach(b=>bindStep(b,()=>setDN(D.opts.n+(+b.dataset.dn))));
 $('#dN').addEventListener('change',()=>setDN(parseInt($('#dN').value,10)));$('#dN').addEventListener('keydown',e=>{if(e.key==='Enter')$('#dN').blur()});$('#dN').addEventListener('blur',syncDOpts);
-$('#dBack').addEventListener('change',e=>{D.opts.backup=e.target.checked;saveD()});
 $('#dStop').addEventListener('click',()=>{S.cancel=true;$('#dProgT').textContent='Stopping\u2026'});
 $('#dBackPick').addEventListener('click',()=>{showD('pick');renderDAlbums()});
 $('#dCsv').addEventListener('click',dCsv);
@@ -1827,6 +1840,8 @@ async function connect(){
   if(S.tab==='ult')ultEnter();else if(S.tab==='dg')dgEnter();
 }
 async function init(){
+  const cm=/^#cid=([^&]+)/.exec(location.hash);
+  if(cm){const v=decodeURIComponent(cm[1]).trim();if(v){S.cid=v;store.set('cid',v)}history.replaceState(null,'',location.pathname+location.search)}
   setTab(tabFromHash(),false);
   $('#ruri').value=redirectUri;$('#cid').value=S.cid;syncOpts();syncSignin();
   if(!window.isSecureContext)$('#httpsNote').hidden=false;
@@ -1835,12 +1850,13 @@ async function init(){
     show('setup');msg('#setupMsg','Finishing sign-in…');
     const href=location.href;history.replaceState(null,'',location.pathname);
     try{await finishLogin(href)}catch(e){msg('#setupMsg',e.message,'err');return}
+    if(S.returnTab&&S.returnTab!==S.tab)setTab(S.returnTab,false);
   }
   if(S.auth)await connect();
   else{
     show('setup');
     const pk=store.get('pkce',null);
-    if(pk&&pk.t&&Date.now()-pk.t<60*60*1000&&!p.has('code')){$('#help11102').open=true;msg('#setupMsg','Your last sign-in didn\u2019t come back here. If TIDAL showed \u201cSomething went wrong\u201d, check the three things below, then try again.','err')}
+    if(pk&&pk.t&&Date.now()-pk.t<60*60*1000&&!p.has('code')){$('#setupBox').open=true;$('#help11102').open=true;msg('#setupMsg','Your last sign-in didn\u2019t come back here. If TIDAL showed \u201cSomething went wrong\u201d, check the three things below, then try again.','err')}
   }
 }
 init();

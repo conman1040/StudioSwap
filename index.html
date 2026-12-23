@@ -20,6 +20,7 @@
 :root[data-theme=dark]{--bg:#0f1012;--ink:#f1f1f2;--mute:#a4a7af;--line:#2a2c31;--panel:#18191d;--live:#ff7552;--live-bg:#341a13;--st:#8b99ff;--st-bg:#1a1f3d;--warn:#f2c46b;--warn-bg:#33270f;--band:#08090a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;color-scheme:light dark}
+html,body{overscroll-behavior-x:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:118%;line-height:1.08;margin:0;text-wrap:balance}
 h2{font-size:23px;font-weight:750}h3{font-size:19px;font-weight:700}
@@ -82,12 +83,13 @@ body.compact .brand h1{font-size:clamp(26px,7vw,36px)}
 
 <style>
 .tabs{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line)}
-.tabs-in{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.tabs-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative}
 .tab{min-height:54px;border:0;background:none;font:700 16px/1 Archivo,Inter,sans-serif;font-stretch:112%;color:var(--mute);cursor:pointer;padding:0 8px}
 .tab[aria-selected=true]{color:var(--ink)}
 .tab small{display:block;font:500 12.5px/1.3 Inter,system-ui,sans-serif;color:var(--mute);margin-top:3px}
-.tab-ind{position:absolute;bottom:-1px;left:0;width:50%;height:3px;background:var(--st);border-radius:3px 3px 0 0;transition:transform .28s ease}
-.tabs[data-tab=ult] .tab-ind{transform:translateX(100%)}
+.tab-ind{position:absolute;bottom:-1px;left:0;width:33.3333%;height:3px;background:var(--st);border-radius:3px 3px 0 0;transition:transform .28s ease}
+.tabs[data-tab=ult] .tab-ind{transform:translateX(100%)}.tabs[data-tab=dg] .tab-ind{transform:translateX(200%)}
+.tab{font-size:15px}
 .page{animation:none}
 .page.in-r{animation:inR .3s ease}.page.in-l{animation:inL .3s ease}
 @keyframes inR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
@@ -96,7 +98,8 @@ body.compact .brand h1{font-size:clamp(26px,7vw,36px)}
 <nav class="tabs" id="tabs" data-tab="swap" aria-label="Sections">
   <div class="wrap tabs-in" role="tablist">
     <button class="tab" role="tab" id="tabSwap" aria-selected="true" aria-controls="pgSwap" type="button">Studio Swap<small>Fix playlists</small></button>
-    <button class="tab" role="tab" id="tabUlt" aria-selected="false" aria-controls="pgUlt" type="button">Ultimate<small>Build new playlists</small></button>
+    <button class="tab" role="tab" id="tabUlt" aria-selected="false" aria-controls="pgUlt" type="button">Ultimate<small>From playlists</small></button>
+    <button class="tab" role="tab" id="tabDg" aria-selected="false" aria-controls="pgDg" type="button">Discogs<small>From records</small></button>
     <i class="tab-ind" aria-hidden="true"></i>
   </div>
 </nav>
@@ -108,7 +111,7 @@ main{display:block}
 .lead{color:var(--mute);margin:8px 0 0;max-width:60ch}
 .fld{display:block;margin-top:20px}
 .fld>span,.lbl{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
-input[type=text],input[type=search],textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+input[type=text],input[type=search],input[type=password],textarea{width:100%;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
 textarea{resize:vertical;line-height:1.45}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:.8}
 .copyrow{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:10px 10px 10px 14px}
@@ -543,6 +546,115 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
   </div>
 </section>
 </div>
+<style>
+.alb{display:grid;grid-template-columns:26px 52px minmax(0,1fr);gap:2px 12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;min-height:72px}
+.alb .box{grid-row:1/span 2;grid-column:1}.alb .dthumb{grid-row:1/span 2;grid-column:2}
+.alb .an{grid-column:3;font-weight:600;overflow-wrap:anywhere;line-height:1.3;align-self:end}
+.alb .am{grid-column:3;color:var(--mute);font-size:14px;line-height:1.35;overflow-wrap:anywhere;align-self:start}
+.dthumb{display:block;width:52px;height:52px;border-radius:6px;object-fit:cover;background:var(--panel)}
+.dconn{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--panel);border-radius:12px;padding:8px 14px;font-size:15px}
+.dconn b{font-weight:600}
+.srcsel,.sortsel{min-height:48px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px}
+.srcsel{width:100%;margin-top:10px}
+.sortl{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:15px;margin-top:10px}
+.sortl .sortsel{min-height:42px;flex:1;max-width:240px}
+.blk{margin-top:20px}
+.blkh{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0;border-bottom:2px solid var(--ink)}
+.blkh b{display:block;font:750 16.5px/1.25 Archivo,Inter,sans-serif;font-stretch:112%;overflow-wrap:anywhere}
+.blkh .rk{font:800 15px/1 Archivo,Inter,sans-serif;color:var(--st);text-align:right}
+.blk .urow{padding:10px 0 10px 42px}
+.pop{display:flex;align-items:center;gap:8px;font:600 13px/1 Inter,system-ui,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pbar{display:block;width:54px;height:6px;border-radius:99px;background:var(--panel);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--st);border-radius:99px}
+.dtools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dsec{margin-top:28px}
+</style>
+<div class="page" id="pgDg" role="tabpanel" aria-labelledby="tabDg" hidden>
+<section class="sec" id="dSignin" hidden>
+  <div class="wrap">
+    <h2>Sign in to TIDAL first</h2>
+    <p class="ulead">This page finds your Discogs albums on TIDAL and saves the playlist there, so it uses the same TIDAL sign-in as Studio Swap.</p>
+    <button class="btn primary wide" id="dGoSign" type="button">Go to sign-in</button>
+  </div>
+</section>
+
+<section class="sec" id="dConnect" hidden>
+  <div class="wrap">
+    <h2>Connect Discogs</h2>
+    <p class="ulead">Paste your Discogs token, or just type your username if your collection is public. Discogs doesn't offer a password sign-in for tools like this, so the token is the one-step way in.</p>
+    <label class="fld"><span>Personal token</span><input type="password" id="dTok" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Discogs token"></label>
+    <label class="fld"><span>Username</span><input type="text" id="dUser" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Only needed without a token"></label>
+    <button class="btn primary wide" id="dGo" type="button">Connect Discogs</button>
+    <ul class="notes" id="dConnMsg" role="status" aria-live="polite"></ul>
+    <details class="help">
+      <summary>How to get a Discogs token</summary>
+      <ol>
+        <li>Open <a href="https://www.discogs.com/settings/developers" rel="noopener">discogs.com/settings/developers</a> while signed in to Discogs.</li>
+        <li>Tap Generate new token.</li>
+        <li>Copy the token and paste it above.</li>
+      </ol>
+      <p>The token stays on this device and is only ever sent to Discogs. You can delete it on that same page at any time. It also lets private collections, folders, want lists and lists load, and makes loading faster.</p>
+    </details>
+  </div>
+</section>
+
+<section class="sec" id="dPick" hidden>
+  <div class="wrap">
+    <div class="dconn"><span>Discogs: <b id="dWho"></b></span><button class="linkbtn inl" id="dOut" type="button">Disconnect</button></div>
+    <h2 class="dsec">Albums from</h2>
+    <div class="mk" role="radiogroup" aria-label="Albums from">
+      <label><input type="radio" class="vis" name="dSrc" value="collection" id="dSrcCo"><span><b>Collection</b><small id="dSrcC">Your records</small></span></label>
+      <label><input type="radio" class="vis" name="dSrc" value="wants" id="dSrcWa"><span><b>Want list</b><small id="dSrcW">Records you want</small></span></label>
+      <label><input type="radio" class="vis" name="dSrc" value="list" id="dSrcLi"><span><b>A list</b><small id="dSrcL">One of your Discogs lists, like your favorites</small></span></label>
+    </div>
+    <select class="srcsel" id="dFolder" aria-label="Collection folder" hidden></select>
+    <select class="srcsel" id="dListSel" aria-label="Discogs list" hidden></select>
+
+    <div class="headrow dsec"><h2>Pick albums</h2><span class="count" id="dCount"></span></div>
+    <div class="tools">
+      <input type="search" id="dFilter" placeholder="Search albums or artists" aria-label="Search albums or artists">
+      <button class="linkbtn" id="dAll" type="button">All</button>
+      <button class="linkbtn" id="dNone" type="button">None</button>
+    </div>
+    <label class="sortl">Sort by <select class="sortsel" id="dSort"><option value="artist">Artist</option><option value="title">Album title</option><option value="year">Year</option><option value="added">Recently added</option></select></label>
+    <ul class="plist" id="dAlbums"></ul>
+    <ul class="notes" id="dPickMsg" role="status" aria-live="polite"></ul>
+
+    <h2 class="dsec">What to make</h2>
+    <div class="mk" role="radiogroup" aria-label="What to make">
+      <label><input type="radio" class="vis" name="dMode" value="top" id="dMTop"><span><b>Top songs from each album</b><small>The most popular songs from every album, kept together album by album, with the most popular albums first.</small></span></label>
+      <label><input type="radio" class="vis" name="dMode" value="all" id="dMAll"><span><b>Every song</b><small>Every song from every album, from most to least popular, up to 10,000 songs.</small></span></label>
+    </div>
+    <div class="steps ustep" id="dNWrap">
+      <div class="step"><span class="sl">Top songs</span><button type="button" class="sb" data-dn="-1" aria-label="One fewer song per album">&minus;</button><input type="number" id="dN" inputmode="numeric" min="1" max="10" aria-label="Songs per album"><button type="button" class="sb" data-dn="1" aria-label="One more song per album">+</button></div>
+    </div>
+    <label class="opt"><b>Also save a backup copy</b><small>Saves a second, unlisted copy of the playlist in TIDAL, marked as a backup with the date.</small><input type="checkbox" class="vis" id="dBack" role="switch"><span class="sw" aria-hidden="true"></span></label>
+    <p class="note">Song popularity comes from TIDAL's own popularity score for every track, based on listening on TIDAL.</p>
+  </div>
+</section>
+
+<section class="sec" id="dWork" hidden>
+  <div class="wrap progbox">
+    <h2>Building your playlist</h2>
+    <div class="pct" id="dPct" aria-hidden="true">0%</div>
+    <div class="bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="dBar"><i></i></div>
+    <p class="ptext" id="dProgT" aria-live="polite">Starting…</p>
+    <button class="btn ghost" id="dStop" type="button">Stop</button>
+  </div>
+</section>
+
+<section class="sec" id="dRes" hidden>
+  <div class="wrap">
+    <div class="headrow"><h2 id="dResT">Your playlist</h2><button class="linkbtn" id="dBackPick" type="button">Back to albums</button></div>
+    <div class="sum"><div class="big" id="dNn">0</div><p id="dNP"></p></div>
+    <div id="dSaveRes" aria-live="polite"></div>
+    <div class="dtools"><button class="btn ghost sm" id="dCsv" type="button">Download a backup file (.csv)</button></div>
+    <details class="help" id="dNF" hidden><summary id="dNFs"></summary><ul class="res" id="dNFl"></ul></details>
+    <div id="dPrev"></div>
+    <button class="linkbtn" id="dMore" type="button" hidden>Show more</button>
+  </div>
+</section>
+</div>
 </main>
 
 <style>
@@ -564,8 +676,8 @@ legend{font-weight:600;margin-bottom:10px;padding:0}
 .sheet .acts .btn{flex:1}
 </style>
 <footer class="wrap foot">
-  <p>Runs entirely in your browser. Your sign-in is kept on this device only and goes nowhere but TIDAL.</p>
-  <p>Studio Swap 3.1 · Not made by or affiliated with TIDAL.</p>
+  <p>Runs entirely in your browser. Your sign-ins are kept on this device only and go nowhere but TIDAL and Discogs.</p>
+  <p>Studio Swap 4.0 · Not made by or affiliated with TIDAL or Discogs.</p>
   <details class="diag" id="diag" hidden><summary>Problem details</summary><p>If something fails, copy this and share it with whoever is helping you. It never includes your sign-in.</p><pre id="diagLog"></pre><button class="btn ghost sm" id="diagCopy" type="button">Copy details</button></details>
 </footer>
 
@@ -958,11 +1070,12 @@ function show(v){
   S.view=v;
   $('#vSetup').hidden=v!=='setup';$('#vPick').hidden=v!=='pick';$('#vOpts').hidden=v!=='pick';$('#vWork').hidden=v!=='work';$('#vReview').hidden=v!=='review';$('#vDone').hidden=v!=='done';
   $('#acct').hidden=!(S.user&&!S.demo);
-  document.body.classList.toggle('compact',v!=='setup'||S.tab==='ult');
+  document.body.classList.toggle('compact',v!=='setup'||(!!S.tab&&S.tab!=='swap'));
   updateBar();window.scrollTo({top:0});
 }
 function updateBar(){
   if(S.tab==='ult'){ultBar();return}
+  if(S.tab==='dg'){dgBar();return}
   const bar=$('#actbar'),b=$('#actBtn'),note=$('#actNote');
   if(S.view==='pick'){const n=S.picked.size;bar.hidden=false;note.textContent=n?n+(n===1?' playlist':' playlists')+' selected':'Select at least one playlist';b.textContent=n>1?'Scan '+n+' playlists':'Scan playlist';b.disabled=!n;$('#pickCount').textContent=n?n+' selected':''}
   else if(S.view==='review'){const n=plan().reduce((a,j)=>a+j.sw.length,0);bar.hidden=false;note.textContent=n?n+(n===1?' change':' changes')+' selected':'Nothing selected';b.textContent=n===1?'Apply 1 change':'Apply '+n+' changes';b.disabled=!n}
@@ -1053,7 +1166,7 @@ function syncOpts(){
   $('#mIn').checked=S.opts.mode==='inplace';$('#mCopy').checked=S.opts.mode==='copy';
   $('#oRemRow').hidden=!S.opts.res;$('#oBackRow').hidden=S.opts.mode!=='inplace';store.set('opts',S.opts);
 }
-function signOut(why){U.items=null;U.cache={};U.ji=null;U.ranked=[];U.saved=null;U.view='pick';S.auth=null;S.user=null;S.mine=[];S.extra=[];S.picked.clear();store.del('auth');show('setup');msg('#setupMsg',why||'Signed out.',why?'err':'ok')}
+function signOut(why){D.cache=new Map();D.res=null;D.saved=null;if(D.view!=='connect')D.view=D.me?'pick':'connect';U.items=null;U.cache={};U.ji=null;U.ranked=[];U.saved=null;U.view='pick';S.auth=null;S.user=null;S.mine=[];S.extra=[];S.picked.clear();store.del('auth');show('setup');msg('#setupMsg',why||'Signed out.',why?'err':'ok')}
 
 /* ---------- adding by link or title ---------- */
 const UUID=/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1105,7 +1218,7 @@ function demo(){
 
 /* ---------- Ultimate ---------- */
 const U={opts:Object.assign({kind:'u',group:true,min:2,max:500,months:12,old:true,known:false},store.get('ult',{})),sel:null,seen:null,cache:{},items:null,view:'pick',ranked:[],ji:null,kind:'u',busy:false,showAll:false,saved:null,loading:false};
-const AUTO_SKIP=/\(backup \d{4}-\d{2}-\d{2}\)\s*$|\(Studio Swap\)\s*$|^Ultimate (Playlist|Just In)\b/i;
+const AUTO_SKIP=/\(backup \d{4}-\d{2}-\d{2}\)\s*$|\(Studio Swap\)\s*$|^Ultimate (Playlist|Just In)\b|^Discogs /i;
 const ULIM={min:[2,50],max:[1,500]};
 const niceDate=()=>new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const KNAME={u:'Ultimate Playlist',j:'Ultimate Just In'};
@@ -1316,18 +1429,280 @@ async function saveUlt(){
   U.busy=false;updateBar();
 }
 
-/* ---------- tabs ---------- */
-function setTab(t,anim){
-  if(S.tab===t)return;const prev=S.tab;S.tab=t;
-  $('#tabs').dataset.tab=t;$('#tabSwap').setAttribute('aria-selected',String(t==='swap'));$('#tabUlt').setAttribute('aria-selected',String(t==='ult'));
-  $('#tabSwap').tabIndex=t==='swap'?0:-1;$('#tabUlt').tabIndex=t==='ult'?0:-1;
-  $('#pgSwap').hidden=t!=='swap';$('#pgUlt').hidden=t!=='ult';
-  const pg=$(t==='ult'?'#pgUlt':'#pgSwap');pg.classList.remove('in-r','in-l');
-  if(anim!==false&&prev){void pg.offsetWidth;pg.classList.add(t==='ult'?'in-r':'in-l')}
-  try{history.replaceState(null,'',location.pathname+location.search+(t==='ult'?'#ultimate':''))}catch(e){}
-  document.body.classList.toggle('compact',S.view!=='setup'||t==='ult');
+/* ---------- Discogs ---------- */
+const DG='https://api.discogs.com';
+const D={user:store.get('dgUser',''),tok:store.get('dgTok',''),me:null,opts:Object.assign({src:'collection',folder:0,list:null,mode:'top',n:3,backup:true,sort:'artist'},store.get('dgOpts',{})),folders:[],lists:[],albums:[],sel:new Set(),view:'connect',cache:new Map(),busy:false,connecting:false,res:null,saved:null,lim:0};
+const saveD=()=>store.set('dgOpts',D.opts);
+class DgErr extends Error{constructor(st,m){super(m);this.status=st}}
+let dgNext=0;
+async function dg(path,params,onWait){
+  const u=new URL(DG+path);for(const k in params||{})if(params[k]!=null)u.searchParams.set(k,params[k]);if(D.tok)u.searchParams.set('token',D.tok);
+  const shown=u.toString().replace(/token=[^&]+/,'token=\u2026');
+  for(let i=0;i<5;i++){
+    const gap=D.tok?1100:2500,now=Date.now(),at=Math.max(now,dgNext);dgNext=at+gap;if(at>now)await sleep(at-now);
+    if(S.cancel)throw new Stopped();
+    let r;try{r=await fetch(u.toString())}catch(e){if(i<2){await sleep(1500*(i+1));continue}logErr('GET',shown,'network','');throw new Error('Couldn\u2019t reach Discogs. Check your connection and try again.')}
+    if(r.status===429||r.status>=500){if(onWait)onWait(r.status===429);await sleep(r.status===429?61000:2500*(i+1));continue}
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){logErr('GET',shown,r.status,j.message||'');throw new DgErr(r.status,j.message||('Discogs returned an error ('+r.status+').'))}
+    return j;
+  }
+  throw new Error('Discogs is limiting requests right now. Wait a minute and try again.');
+}
+function dgMsg(e){
+  if(e instanceof DgErr){
+    if(e.status===401)return D.tok?'Discogs didn\u2019t accept that token. Generate a new one at discogs.com/settings/developers and paste it again.':'That\u2019s private on Discogs. Add your personal token to load it.';
+    if(e.status===403)return 'That\u2019s private on Discogs. Add your own personal token to load it.';
+    if(e.status===404)return 'Discogs couldn\u2019t find that'+(D.user?' for \u201c'+D.user+'\u201d':'')+'. Check the username.';
+  }
+  return e.message;
+}
+const cleanArtist=s=>String(s||'').replace(/\s*\(\d+\)$/,'').replace(/\*+$/,'').trim();
+const kindOf=fm=>/\b(single|maxi-single)\b/i.test(fm)?'SINGLE':/\bEP\b/.test(fm)?'EP':'ALBUM';
+function fromBasic(b,added){
+  if(!b||!b.id)return null;const arts=(b.artists||[]).map(a=>cleanArtist(a.name)).filter(Boolean);
+  const fm=(b.formats||[]).map(f=>[f.name].concat(f.descriptions||[]).filter(Boolean).join(', ')).join(' \u00b7 ');
+  return{id:'r'+b.id,title:b.title||'',artist:arts[0]||'',artists:arts,year:+b.year||null,format:fm,kind:kindOf(fm),thumb:b.thumb||b.cover_image||'',added:added||'',various:/^various$/i.test(arts[0]||'')};
+}
+function fromListItem(x){
+  if(!x||(x.type!=='release'&&x.type!=='master'))return null;
+  const dt=String(x.display_title||''),i=dt.indexOf(' - '),artist=cleanArtist(i>0?dt.slice(0,i):''),title=i>0?dt.slice(i+3):dt;
+  return{id:'l'+x.type+x.id,title,artist,artists:artist?[artist]:[],year:null,format:x.type==='master'?'Master release':'',kind:'ALBUM',thumb:x.image_url||'',added:'',various:/^various$/i.test(artist)};
+}
+function showD(v){
+  D.view=v;const t=!!S.auth;
+  $('#dSignin').hidden=t;$('#dConnect').hidden=!t||v!=='connect';$('#dPick').hidden=!t||v!=='pick';$('#dWork').hidden=!t||v!=='work';$('#dRes').hidden=!t||v!=='res';
   updateBar();window.scrollTo({top:0});
-  if(t==='ult')ultEnter();
+}
+function dgBar(){
+  const bar=$('#actbar'),b=$('#actBtn'),note=$('#actNote');
+  if(!S.auth||D.view==='connect'||D.view==='work'){bar.hidden=true;return}
+  bar.hidden=false;
+  if(D.view==='pick'){const n=D.albums.filter(a=>D.sel.has(a.id)).length;note.textContent=D.busy?'Loading albums\u2026':n?n.toLocaleString()+(n===1?' album':' albums')+' selected':'Select at least one album';b.textContent='Create playlist';b.disabled=!n||D.busy}
+  else{const c=D.res?D.res.songs.length:0;note.textContent=D.saved?'Saved to TIDAL':c.toLocaleString()+(c===1?' song':' songs');b.textContent=D.saved?'Saved':'Save to TIDAL';b.disabled=!c||D.busy||!!D.saved}
+}
+function syncDOpts(){
+  const o=D.opts;
+  $('#dSrcCo').checked=o.src==='collection';$('#dSrcWa').checked=o.src==='wants';$('#dSrcLi').checked=o.src==='list';
+  $('#dFolder').hidden=o.src!=='collection'||D.folders.length<2;
+  $('#dFolder').innerHTML=D.folders.map(f=>'<option value="'+esc(f.id)+'"'+(+f.id===+o.folder?' selected':'')+'>'+esc(f.name+(f.count!=null?' ('+f.count+')':''))+'</option>').join('');
+  $('#dListSel').hidden=o.src!=='list'||!D.lists.length;
+  $('#dListSel').innerHTML=D.lists.map(l=>'<option value="'+esc(l.id)+'"'+(String(l.id)===String(o.list)?' selected':'')+'>'+esc(l.name)+'</option>').join('');
+  if(D.me){$('#dWho').textContent=D.me.name;$('#dSrcC').textContent=D.me.coll!=null?D.me.coll.toLocaleString()+' records':'Your records';$('#dSrcW').textContent=D.me.wants!=null?D.me.wants.toLocaleString()+' records you want':'Records you want';$('#dSrcL').textContent=D.lists.length?D.lists.length+(D.lists.length===1?' list':' lists')+', like your favorites':'You have no Discogs lists yet'}
+  $('#dMTop').checked=o.mode==='top';$('#dMAll').checked=o.mode==='all';$('#dNWrap').hidden=o.mode!=='top';
+  if(document.activeElement!==$('#dN'))$('#dN').value=o.n;
+  document.querySelectorAll('.sb[data-dn]').forEach(b=>{b.disabled=+b.dataset.dn<0?o.n<=1:o.n>=10});
+  $('#dBack').checked=o.backup;$('#dSort').value=o.sort;
+}
+function setDN(v){if(isNaN(v))return syncDOpts();D.opts.n=Math.max(1,Math.min(10,Math.round(v)));saveD();syncDOpts()}
+async function dgStart(){
+  S.cancel=false;
+  if(D.tok){const id=await dg('/oauth/identity');D.user=id.username||D.user}
+  const me=await dg('/users/'+encodeURIComponent(D.user));
+  D.me={name:me.username||D.user,coll:me.num_collection,wants:me.num_wantlist};
+  store.set('dgUser',D.user);store.set('dgTok',D.tok);
+  D.folders=[{id:0,name:'All',count:me.num_collection}];
+  try{const f=await dg('/users/'+encodeURIComponent(D.user)+'/collection/folders');const fl=(f.folders||[]).map(x=>({id:x.id,name:x.name,count:x.count}));if(fl.length)D.folders=fl.some(x=>+x.id===0)?fl:[{id:0,name:'All',count:me.num_collection}].concat(fl)}catch(e){if(e instanceof Stopped)throw e}
+  if(!D.folders.some(f=>+f.id===+D.opts.folder))D.opts.folder=0;
+  try{const l=await dg('/users/'+encodeURIComponent(D.user)+'/lists',{per_page:100});D.lists=(l.lists||[]).map(x=>({id:x.id,name:x.name}))}catch(e){if(e instanceof Stopped)throw e;D.lists=[]}
+  if(D.opts.src==='list'&&!D.lists.some(l=>String(l.id)===String(D.opts.list)))D.opts.list=D.lists[0]?D.lists[0].id:null;
+  if(D.opts.src==='list'&&!D.opts.list)D.opts.src='collection';
+  saveD();showD('pick');syncDOpts();await dgLoad();
+}
+async function dgConnect(){
+  const tok=$('#dTok').value.trim(),user=$('#dUser').value.trim().replace(/^@/,'').replace(/^https?:\/\/(www\.)?discogs\.com\/(user\/)?/i,'').replace(/[/?#].*$/,'');
+  if(!tok&&!user){uNotes('#dConnMsg',[{t:'Paste your token, or type your username if your collection is public.',bad:true}]);return}
+  D.tok=tok;D.user=user;D.me=null;const b=$('#dGo');b.disabled=true;b.textContent='Connecting\u2026';uNotes('#dConnMsg',[]);D.connecting=true;
+  try{await dgStart()}catch(e){showD('connect');uNotes('#dConnMsg',[{t:dgMsg(e),bad:true}])}
+  D.connecting=false;b.disabled=false;b.textContent='Connect Discogs';
+}
+async function dgLoad(){
+  const o=D.opts;
+  if(o.src==='list'&&!o.list){D.albums=[];D.sel=new Set();renderDAlbums();return}
+  D.busy=true;S.cancel=false;D.albums=[];uNotes('#dPickMsg',[]);$('#dAlbums').innerHTML='<li class="empty">Loading albums from Discogs\u2026</li>';updateBar();
+  const out=[],seen=new Set(),add=a=>{if(a&&!seen.has(a.id)){seen.add(a.id);out.push(a)}};
+  const wait=slow=>{$('#dAlbums').innerHTML='<li class="empty">'+(slow?'Discogs asked to slow down, so this waits a minute before carrying on\u2026':'Discogs is busy, trying again\u2026')+'</li>'};
+  try{
+    let page=1,pages=1,total=0;
+    do{
+      let d,arr;
+      if(o.src==='list'){d=await dg('/lists/'+encodeURIComponent(o.list),{page,per_page:100},wait);arr=(d.items||[]).map(fromListItem)}
+      else if(o.src==='wants'){d=await dg('/users/'+encodeURIComponent(D.user)+'/wants',{page,per_page:100},wait);arr=(d.wants||[]).map(x=>fromBasic(x.basic_information,x.date_added))}
+      else{d=await dg('/users/'+encodeURIComponent(D.user)+'/collection/folders/'+(+o.folder||0)+'/releases',{page,per_page:100,sort:'artist'},wait);arr=(d.releases||[]).map(x=>fromBasic(x.basic_information,x.date_added))}
+      arr.forEach(add);pages=d.pagination&&d.pagination.pages||1;total=d.pagination&&d.pagination.items||out.length;page++;
+      $('#dAlbums').innerHTML='<li class="empty">Loading albums from Discogs\u2026 '+out.length.toLocaleString()+' of '+total.toLocaleString()+'</li>';
+    }while(page<=pages&&page<=200);
+  }catch(e){D.busy=false;D.albums=[];D.sel=new Set();renderDAlbums();uNotes('#dPickMsg',[{t:e instanceof Stopped?'Stopped.':dgMsg(e),bad:true}]);return}
+  D.albums=out;D.sel=new Set(out.map(a=>a.id));D.busy=false;renderDAlbums();
+}
+function dSorted(){
+  const o=D.opts.sort,l=D.albums.slice(),A=a=>norm(a.artist).replace(/^the /,'');
+  if(o==='title')l.sort((a,z)=>norm(a.title).localeCompare(norm(z.title)));
+  else if(o==='year')l.sort((a,z)=>(a.year||9999)-(z.year||9999)||A(a).localeCompare(A(z)));
+  else if(o==='added')l.sort((a,z)=>String(z.added).localeCompare(String(a.added)));
+  else l.sort((a,z)=>A(a).localeCompare(A(z))||(a.year||0)-(z.year||0)||norm(a.title).localeCompare(norm(z.title)));
+  return l;
+}
+function dCount(){const n=D.albums.filter(a=>D.sel.has(a.id)).length;$('#dCount').textContent=D.albums.length?n.toLocaleString()+' of '+D.albums.length.toLocaleString()+' selected':'';updateBar()}
+function renderDAlbums(){
+  const f=norm($('#dFilter').value),vis=dSorted().filter(a=>!f||norm(a.artist+' '+a.title).includes(f));
+  $('#dAlbums').innerHTML=vis.length?vis.map(a=>'<li><label class="alb"><input type="checkbox" class="vis" data-aid="'+esc(a.id)+'"'+(D.sel.has(a.id)?' checked':'')+'><span class="box" aria-hidden="true"></span>'+(a.thumb?'<img class="dthumb" loading="lazy" alt="" referrerpolicy="no-referrer" src="'+esc(a.thumb)+'" onerror="this.style.visibility=\'hidden\'">':'<span class="dthumb" aria-hidden="true"></span>')+'<span class="an">'+esc(a.title)+'</span><span class="am">'+esc([a.artists.join(', ')||'Unknown artist',a.year||'',a.format].filter(Boolean).join(' \u00b7 '))+'</span></label></li>').join('')
+    :'<li class="empty">'+(D.albums.length?'No albums match that search.':D.busy?'Loading\u2026':'No albums here.')+'</li>';
+  dCount();
+}
+async function dgEnter(){
+  if(!S.auth){showD(D.view);return}
+  syncDOpts();
+  if(!D.me&&(D.user||D.tok)&&!D.connecting){
+    $('#dTok').value=D.tok;$('#dUser').value=D.tok?'':D.user;showD('connect');D.connecting=true;$('#dGo').disabled=true;$('#dGo').textContent='Connecting\u2026';
+    try{await dgStart()}catch(e){showD('connect');uNotes('#dConnMsg',[{t:dgMsg(e),bad:true}])}
+    D.connecting=false;$('#dGo').disabled=false;$('#dGo').textContent='Connect Discogs';return;
+  }
+  showD(!D.me?'connect':D.view==='connect'?'pick':D.view==='work'&&!D.busy?'pick':D.view);
+}
+
+/* finding each album on TIDAL */
+const aKey=a=>(a.various?'various':norm(a.artist).replace(/^the /,''))+'|'+norm(stripB(a.title));
+const artEq=(x,y)=>{const f=v=>norm(v).replace(/^the /,'');return!!f(x)&&f(x)===f(y)};
+let albNested=true;
+async function searchAlbums(q){
+  q=q.replace(/\s+/g,' ').trim().slice(0,200);if(!q)return[];
+  const run=async inc=>{
+    const d=await api('/searchResults',{query:{'filter[query]':q,countryCode:S.cc,explicitFilter:'INCLUDE',include:inc}});
+    const r=Array.isArray(d.data)?d.data[0]:d.data,im=incMap(d);let ids=relIds(r,'albums').map(x=>String(x.id));
+    if(!ids.length)ids=(d.included||[]).filter(x=>x.type==='albums').map(x=>String(x.id));
+    return ids.map(id=>im.get('albums:'+id)).filter(Boolean).map(al=>{const at=al.attributes||{},rl=al.relationships&&al.relationships.artists&&al.relationships.artists.data,names=Array.isArray(rl)?rl.map(x=>im.get('artists:'+x.id)).filter(Boolean).map(x=>x.attributes&&x.attributes.name).filter(Boolean):[];return{id:String(al.id),title:at.title||'',type:at.albumType||'',date:at.releaseDate||'',tags:at.mediaTags||[],artists:names.length?names:null}});
+  };
+  if(albNested){try{return await run(['albums','albums.artists'])}catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;if(e.status!==400)return[];albNested=false}}
+  try{return await run(['albums'])}catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;return[]}
+}
+const EDITION=/deluxe|remaster|anniversary|expanded|edition|live/i;
+function pickAlbum(cands,a){
+  const dT=norm(stripB(a.title)),dY=a.year||0;let best=null,bs=-1;
+  for(const x of cands){
+    if(HARD.test(x.title))continue;
+    const xT=norm(stripB(x.title));let sc;
+    if(!xT||!dT)continue;
+    if(xT===dT)sc=50;else if(xT.startsWith(dT)||dT.startsWith(xT))sc=30;else if(xT.includes(dT)||dT.includes(xT))sc=15;else continue;
+    if(!a.various&&x.artists){if(!x.artists.some(n=>a.artists.some(m=>artEq(n,m))))continue;sc+=40}
+    sc+=x.type===a.kind?10:x.type==='ALBUM'?4:-6;
+    const y=parseInt(x.date,10);if(dY&&y){if(Math.abs(y-dY)<=1)sc+=8;else if(y<dY)sc-=2}
+    if(EDITION.test(x.title)&&!EDITION.test(a.title))sc-=3;
+    if((x.tags||[]).includes('HIRES_LOSSLESS'))sc+=2;
+    if(sc>bs){bs=sc;best=x}
+  }
+  return bs>=30?best:null;
+}
+async function matchAlbum(a){
+  const qs=a.various?[a.title]:[a.artist+' '+a.title,a.artist+' '+stripB(a.title)];
+  let best=null;for(const q of [...new Set(qs.map(v=>v.replace(/\s+/g,' ').trim()))]){best=pickAlbum(await searchAlbums(q),a);if(best)break}
+  if(!best)return{ok:false};
+  return{ok:true,album:best,ids:await albumTrackIds(best.id)};
+}
+function dChosen(){const m=new Map();for(const a of D.albums){if(!D.sel.has(a.id))continue;const k=aKey(a);if(!m.has(k))m.set(k,Object.assign({},a,{key:k}))}return[...m.values()]}
+function dWork(frac,text){const p=Math.max(0,Math.min(100,Math.round(frac*100)));$('#dPct').textContent=p+'%';$('#dBar i').style.width=p+'%';$('#dBar').setAttribute('aria-valuenow',p);$('#dProgT').textContent=text}
+async function dBuild(){
+  const list=dChosen();if(!list.length||D.busy)return;
+  D.busy=true;S.cancel=false;D.saved=null;D.lim=0;$('#dSaveRes').innerHTML='';dWork(0,'Finding your albums on TIDAL\u2026');showD('work');
+  try{
+    const todo=list.filter(a=>!D.cache.has(a.key));let done=0;
+    await poolRun(todo,3,async a=>{let m;try{m=await matchAlbum(a)}catch(e){if(e instanceof AuthErr||e instanceof Stopped)throw e;m={ok:false}}D.cache.set(a.key,m);done++;dWork(.8*done/todo.length,'Finding albums on TIDAL: '+done.toLocaleString()+' of '+todo.length.toLocaleString()+' \u00b7 '+(a.artist?a.artist+' \u2013 ':'')+a.title)});
+    const ids=[...new Set(list.flatMap(a=>{const m=D.cache.get(a.key);return m&&m.ok?m.ids:[]}))].filter(id=>!TC.has(id));
+    for(let i=0;i<ids.length;i+=100){if(S.cancel)throw new Stopped();dWork(.8+.2*i/ids.length,'Loading song popularity ('+i.toLocaleString()+' of '+ids.length.toLocaleString()+')');await getTracks(ids.slice(i,i+100))}
+  }catch(e){
+    D.busy=false;showD('pick');
+    if(e instanceof AuthErr){setTab('swap',false);signOut(e.message);return}
+    uNotes('#dPickMsg',[e instanceof Stopped?{t:'Stopped. Nothing was saved. Albums already found are remembered, so the next try is quicker.'}:{t:'That stopped early: '+e.message,bad:true}]);return;
+  }
+  D.busy=false;dCompute(list);renderDRes();showD('res');
+}
+function dCompute(list){
+  const o=D.opts,blocks=[],nf=[],used=new Set(),key=t=>t.isrc||songKey(t);
+  for(const a of list){
+    const m=D.cache.get(a.key);if(!m||!m.ok){nf.push(a);continue}
+    const tr=m.ids.map(id=>TC.get(id)).filter(Boolean);if(!tr.length){nf.push(a);continue}
+    if(!a.various&&!m.album.artists&&!tr.some(t=>t.artists.some(n=>a.artists.some(x=>artEq(n,x))))){nf.push(a);continue}
+    blocks.push({a,al:m.album,tr:tr.map((t,i)=>({t,i}))});
+  }
+  let songs=[];
+  if(o.mode==='top'){
+    blocks.forEach(b=>{b.sorted=b.tr.slice().sort((x,z)=>(z.t.pop||0)-(x.t.pop||0)||x.i-z.i);const top=b.sorted.slice(0,o.n);b.score=top.reduce((v,x)=>v+(x.t.pop||0),0)/Math.max(1,top.length)});
+    blocks.sort((x,z)=>z.score-x.score);
+    blocks.forEach(b=>{b.pick=[];for(const x of b.sorted){if(b.pick.length>=o.n)break;const k=key(x.t);if(used.has(k))continue;used.add(k);b.pick.push(x.t)}b.pick.forEach(t=>songs.push({t,b}))});
+  }else{
+    const all=[];blocks.forEach(b=>b.tr.forEach(x=>all.push({t:x.t,b})));
+    all.sort((x,z)=>(z.t.pop||0)-(x.t.pop||0));
+    for(const e of all){const k=key(e.t);if(used.has(k))continue;used.add(k);songs.push(e)}
+  }
+  const total=songs.length;
+  D.res={mode:o.mode,n:o.n,blocks,songs:songs.slice(0,10000),nf,total,albums:list.length,matched:blocks.length,src:o.src,folder:o.folder,list:o.list};
+}
+function dName(){
+  const r=D.res;let src;
+  if(r.src==='wants')src='Discogs Want List';
+  else if(r.src==='list')src='Discogs '+((D.lists.find(l=>String(l.id)===String(r.list))||{}).name||'List');
+  else src=+r.folder===0?'Discogs Collection':'Discogs '+((D.folders.find(f=>+f.id===+r.folder)||{}).name||'Collection');
+  const b=src+' \u2013 '+(r.mode==='top'?'Top '+r.n+' per album':'Every song')+' \u2013 '+niceDate(),names=new Set(S.mine.map(p=>p.name));let n=b,i=2;while(names.has(n))n=b+' ('+(i++)+')';return n;
+}
+function renderDRes(){
+  const r=D.res,top=r.mode==='top',pct=v=>Math.round((v||0)*100),pb=v=>'<span class="pop" title="TIDAL popularity '+pct(v)+' of 100"><span class="pbar"><i style="width:'+pct(v)+'%"></i></span>'+pct(v)+'</span>';
+  $('#dResT').textContent=top?'Top '+r.n+(r.n===1?' song':' songs')+' from each album':'Every song';
+  $('#dNn').textContent=r.songs.length.toLocaleString();
+  $('#dNP').innerHTML=(r.songs.length===1?'song':'songs')+', most popular first<small>'+esc([r.matched.toLocaleString()+' of '+r.albums.toLocaleString()+' albums found on TIDAL',r.total>10000?'capped at 10,000 of '+r.total.toLocaleString():'','popularity from TIDAL'].filter(Boolean).join(' \u00b7 '))+'</small>';
+  $('#dNF').hidden=!r.nf.length;$('#dNFs').textContent=r.nf.length.toLocaleString()+(r.nf.length===1?' album':' albums')+' not found on TIDAL';
+  $('#dNFl').innerHTML=r.nf.map(a=>'<li><b>'+esc(a.title)+'</b><span>'+esc([a.artists.join(', ')||a.artist,a.year].filter(Boolean).join(' \u00b7 '))+'</span></li>').join('');
+  let html='',more=0;
+  if(!r.songs.length)html='<p class="allgood">None of these albums were found on TIDAL.</p>';
+  else if(top){
+    const bl=r.blocks.filter(b=>b.pick&&b.pick.length),lim=40+D.lim*60,show=bl.slice(0,lim);more=bl.length-show.length;
+    html=show.map((b,i)=>'<div class="blk"><div class="blkh"><span class="rk">'+(i+1)+'</span><span><b>'+esc(b.al.title)+'</b><span class="sub">'+esc((b.a.artists.join(', ')||b.a.artist)+(b.a.year?' \u00b7 '+b.a.year:''))+'</span></span>'+pb(b.score)+'</div><ul class="ulist" style="margin-top:0">'+b.pick.map(t=>'<li class="urow ji"><span><b>'+esc(t.title+(t.version?' ('+t.version+')':''))+'</b><span class="sub">'+esc(t.artists.join(', '))+'</span></span>'+pb(t.pop)+'</li>').join('')+'</ul></div>').join('');
+    $('#dMore').textContent='Show '+Math.min(60,more)+' more albums';
+  }else{
+    const lim=150+D.lim*500,show=r.songs.slice(0,lim);more=r.songs.length-show.length;
+    html='<ul class="ulist">'+show.map((e,i)=>'<li class="urow"><span class="rk">'+(i+1)+'</span><span><b>'+esc(e.t.title+(e.t.version?' ('+e.t.version+')':''))+'</b><span class="sub">'+esc((e.t.artists.join(', ')||'')+' \u00b7 '+e.b.al.title)+'</span></span>'+pb(e.t.pop)+'</li>').join('')+'</ul>';
+    $('#dMore').textContent='Show '+Math.min(500,more).toLocaleString()+' more songs';
+  }
+  $('#dPrev').innerHTML=html;$('#dMore').hidden=more<=0;$('#dCsv').hidden=!r.songs.length;
+  if(!D.saved&&r.songs.length)$('#dSaveRes').innerHTML='<p class="hint">Saves a new playlist called \u201c'+esc(dName())+'\u201d'+(D.opts.backup?', plus a backup copy':'')+'.</p>';
+  updateBar();
+}
+async function dSave(){
+  const r=D.res;if(!r||!r.songs.length||D.busy||D.saved)return;
+  const ids=r.songs.map(e=>e.t.id),name=dName(),b=$('#actBtn'),made=[];D.busy=true;b.disabled=true;
+  const desc=(r.mode==='top'?'The top '+r.n+' songs from each of '+r.matched+' albums':'Every song from '+r.matched+' albums')+' in your Discogs '+(r.src==='wants'?'want list':r.src==='list'?'list':'collection')+', most popular first (TIDAL popularity). Made with Studio Swap.';
+  const card=m=>'<div class="saved"><b>'+(m.backup?'Backup saved: ':'Saved ')+'\u201c'+esc(m.name)+'\u201d with '+ids.length.toLocaleString()+' songs.</b><a href="https://tidal.com/playlist/'+encodeURIComponent(m.id)+'" rel="noopener">Open in TIDAL</a></div>';
+  const mk=async(nm,label,backup)=>{const id=await createPl(nm,desc);made.push({id,name:nm,backup});S.mine.unshift({id,name:nm,count:ids.length,owned:true});for(let i=0;i<ids.length;i+=20){b.textContent=label+' '+Math.min(i+20,ids.length).toLocaleString()+' of '+ids.length.toLocaleString()+'\u2026';await api('/playlists/'+id+'/relationships/items',{method:'POST',body:{data:ids.slice(i,i+20).map(x=>({id:x,type:'tracks'}))}})}};
+  try{
+    await mk(name,'Saving',false);
+    if(D.opts.backup)await mk(name+' (backup '+today()+')','Saving backup',true);
+    D.saved=made;$('#dSaveRes').innerHTML=made.map(card).join('');
+  }catch(e){
+    if(e instanceof AuthErr){D.busy=false;setTab('swap',false);signOut(e.message);return}
+    $('#dSaveRes').innerHTML='<div class="saved bad">Couldn\u2019t finish saving: '+esc(e.message)+(made.length?' Part of it may already be in TIDAL.':'')+'</div>';
+  }
+  D.busy=false;updateBar();
+}
+function dCsv(){
+  const r=D.res;if(!r||!r.songs.length)return;const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['Position','Title','Artist','TIDAL album','Discogs album','Year','Popularity (0-100)','TIDAL track ID','ISRC'].map(q).join(',')].concat(r.songs.map((e,i)=>[i+1,e.t.title+(e.t.version?' ('+e.t.version+')':''),e.t.artists.join(', '),e.b.al.title,(e.b.a.artist?e.b.a.artist+' - ':'')+e.b.a.title,e.b.a.year||'',Math.round((e.t.pop||0)*100),e.t.id,e.t.isrc].map(q).join(',')));
+  const blob=new Blob(['\ufeff'+rows.join('\r\n')],{type:'text/csv'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=dName().replace(/[^\w\s.-]+/g,' ').replace(/\s+/g,' ').trim()+'.csv';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+}
+
+/* ---------- tabs ---------- */
+const TABS=['swap','ult','dg'],TAB_EL={swap:'#tabSwap',ult:'#tabUlt',dg:'#tabDg'},TAB_PG={swap:'#pgSwap',ult:'#pgUlt',dg:'#pgDg'},TAB_HASH={swap:'',ult:'#ultimate',dg:'#discogs'};
+const tabFromHash=()=>location.hash==='#ultimate'?'ult':location.hash==='#discogs'?'dg':'swap';
+function setTab(t,anim){
+  if(!TABS.includes(t))t='swap';if(S.tab===t)return;const prev=S.tab;S.tab=t;
+  $('#tabs').dataset.tab=t;
+  TABS.forEach(k=>{const el=$(TAB_EL[k]);el.setAttribute('aria-selected',String(k===t));el.tabIndex=k===t?0:-1;$(TAB_PG[k]).hidden=k!==t});
+  const pg=$(TAB_PG[t]);pg.classList.remove('in-r','in-l');
+  if(anim!==false&&prev){void pg.offsetWidth;pg.classList.add(TABS.indexOf(t)>TABS.indexOf(prev)?'in-r':'in-l')}
+  try{history.replaceState(null,'',location.pathname+location.search+TAB_HASH[t])}catch(e){}
+  document.body.classList.toggle('compact',S.view!=='setup'||t!=='swap');
+  updateBar();window.scrollTo({top:0});
+  if(t==='ult')ultEnter();else if(t==='dg')dgEnter();
 }
 
 /* ---------- events ---------- */
@@ -1373,6 +1748,7 @@ $('#yrAny').addEventListener('click',()=>{S.opts.from=YMIN;S.opts.to=YMAX;syncOp
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',e=>{S.opts.mode=e.target.value;syncOpts()}));
 $('#actBtn').addEventListener('click',()=>{
   if(S.tab==='ult'){if(U.view==='pick')build();else if(U.view==='res')saveUlt();return}
+  if(S.tab==='dg'){if(D.view==='pick')dBuild();else if(D.view==='res')dSave();return}
   if(S.view==='pick')scan();
   else if(S.view==='review'){
     if(S.demo){dialog('This is an example','<p>Sign in with your TIDAL account to scan and fix your real playlists.</p>','Got it',null);return}
@@ -1391,16 +1767,18 @@ $('#filters').addEventListener('click',e=>{const b=e.target.closest('button[data
 $('#backPick').addEventListener('click',()=>{if(S.demo){S.demo=false;show(S.auth?'pick':'setup')}else show('pick')});
 $('#again').addEventListener('click',scan);
 $('#toPick').addEventListener('click',async()=>{show('pick');try{S.mine=await getMine();renderPicker()}catch(e){}});
-window.addEventListener('beforeunload',e=>{if(S.busy||U.busy){e.preventDefault();e.returnValue=''}});
+window.addEventListener('beforeunload',e=>{if(S.busy||U.busy||D.busy){e.preventDefault();e.returnValue=''}});
 
 /* Ultimate + tab events */
 $('#tabSwap').addEventListener('click',()=>setTab('swap'));
 $('#tabUlt').addEventListener('click',()=>setTab('ult'));
-$('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const t=e.key==='ArrowRight'?'ult':'swap';setTab(t);$(t==='ult'?'#tabUlt':'#tabSwap').focus()});
+$('#tabDg').addEventListener('click',()=>setTab('dg'));
+const stepTab=d=>TABS[Math.max(0,Math.min(TABS.length-1,TABS.indexOf(S.tab)+d))];
+$('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const t=stepTab(e.key==='ArrowRight'?1:-1);setTab(t);$(TAB_EL[t]).focus()});
 let swipe=null;
-document.addEventListener('touchstart',e=>{const el=e.target;swipe=(e.touches.length===1&&el.closest&&el.closest('#main,#tabs')&&!el.closest('input[type=range],textarea,.filters,.dual,.dlg'))?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
-document.addEventListener('touchend',e=>{if(!swipe)return;const c=e.changedTouches[0],dx=c.clientX-swipe.x,dy=c.clientY-swipe.y,dt=Date.now()-swipe.t;swipe=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<800)setTab(dx<0?'ult':'swap')},{passive:true});
-window.addEventListener('hashchange',()=>setTab(location.hash==='#ultimate'?'ult':'swap'));
+document.addEventListener('touchstart',e=>{const el=e.target;swipe=(e.touches.length===1&&el.closest&&!el.closest('input[type=range],textarea,select,.filters,.dual,.dlg,.actbar'))?{x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}:null},{passive:true});
+document.addEventListener('touchend',e=>{if(!swipe)return;const c=e.changedTouches[0],dx=c.clientX-swipe.x,dy=c.clientY-swipe.y,dt=Date.now()-swipe.t;swipe=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8&&dt<800)setTab(stepTab(dx<0?1:-1))},{passive:true});
+window.addEventListener('hashchange',()=>setTab(tabFromHash()));
 $('#uGoSign').addEventListener('click',()=>setTab('swap'));
 $('#uList').addEventListener('change',e=>{const id=e.target.dataset.pid;if(!id)return;e.target.checked?U.sel.add(id):U.sel.delete(id);saveU();$('#uCount').textContent=U.sel.size?uChosen().length+' of '+S.mine.length+' selected':'0 of '+S.mine.length+' selected';updateBar()});
 $('#uFilter').addEventListener('input',renderUPick);
@@ -1417,6 +1795,28 @@ document.querySelectorAll('.sb[data-u]').forEach(b=>bindStep(b,()=>setU(b.datase
 $('#uMore').addEventListener('click',()=>{U.showAll=true;renderRes()});
 $('#uBack').addEventListener('click',()=>{showU('pick');renderUPick()});
 
+/* Discogs events */
+$('#dGoSign').addEventListener('click',()=>setTab('swap'));
+$('#dGo').addEventListener('click',dgConnect);
+['#dTok','#dUser'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')dgConnect()}));
+$('#dOut').addEventListener('click',()=>{D.tok='';D.user='';D.me=null;D.albums=[];D.sel=new Set();D.res=null;D.cache=new Map();store.del('dgTok');store.del('dgUser');$('#dTok').value='';$('#dUser').value='';uNotes('#dConnMsg',[]);showD('connect')});
+document.querySelectorAll('input[name=dSrc]').forEach(r=>r.addEventListener('change',e=>{const v=e.target.value;if(v==='list'&&!D.lists.length){syncDOpts();uNotes('#dPickMsg',[{t:'You don\u2019t have any Discogs lists yet. Make one on Discogs (for example, your favorites) and it will show up here.',bad:true}]);return}D.opts.src=v;if(v==='list'&&!D.lists.some(l=>String(l.id)===String(D.opts.list)))D.opts.list=D.lists[0].id;saveD();syncDOpts();dgLoad()}));
+$('#dFolder').addEventListener('change',e=>{D.opts.folder=+e.target.value;saveD();dgLoad()});
+$('#dListSel').addEventListener('change',e=>{D.opts.list=e.target.value;saveD();dgLoad()});
+$('#dFilter').addEventListener('input',renderDAlbums);
+$('#dSort').addEventListener('change',e=>{D.opts.sort=e.target.value;saveD();renderDAlbums()});
+$('#dAll').addEventListener('click',()=>{document.querySelectorAll('#dAlbums input[data-aid]').forEach(i=>D.sel.add(i.dataset.aid));renderDAlbums()});
+$('#dNone').addEventListener('click',()=>{document.querySelectorAll('#dAlbums input[data-aid]').forEach(i=>D.sel.delete(i.dataset.aid));renderDAlbums()});
+$('#dAlbums').addEventListener('change',e=>{const id=e.target.dataset.aid;if(!id)return;e.target.checked?D.sel.add(id):D.sel.delete(id);dCount()});
+document.querySelectorAll('input[name=dMode]').forEach(r=>r.addEventListener('change',e=>{D.opts.mode=e.target.value;saveD();syncDOpts()}));
+document.querySelectorAll('.sb[data-dn]').forEach(b=>bindStep(b,()=>setDN(D.opts.n+(+b.dataset.dn))));
+$('#dN').addEventListener('change',()=>setDN(parseInt($('#dN').value,10)));$('#dN').addEventListener('keydown',e=>{if(e.key==='Enter')$('#dN').blur()});$('#dN').addEventListener('blur',syncDOpts);
+$('#dBack').addEventListener('change',e=>{D.opts.backup=e.target.checked;saveD()});
+$('#dStop').addEventListener('click',()=>{S.cancel=true;$('#dProgT').textContent='Stopping\u2026'});
+$('#dBackPick').addEventListener('click',()=>{showD('pick');renderDAlbums()});
+$('#dCsv').addEventListener('click',dCsv);
+$('#dMore').addEventListener('click',()=>{D.lim++;renderDRes()});
+
 /* ---------- start ---------- */
 async function connect(){
   show('pick');$('#plist').innerHTML='<li class="empty">Loading your playlists…</li>';
@@ -1424,10 +1824,10 @@ async function connect(){
   renderAcct();show('pick');
   try{S.mine=await getMine()}catch(e){if(e instanceof AuthErr){signOut(e.message);return}msg('#addMsg','Couldn’t load your playlists: '+e.message+' You can still paste links above.','err')}
   renderPicker();
-  if(S.tab==='ult')ultEnter();
+  if(S.tab==='ult')ultEnter();else if(S.tab==='dg')dgEnter();
 }
 async function init(){
-  setTab(location.hash==='#ultimate'?'ult':'swap',false);
+  setTab(tabFromHash(),false);
   $('#ruri').value=redirectUri;$('#cid').value=S.cid;syncOpts();syncSignin();
   if(!window.isSecureContext)$('#httpsNote').hidden=false;
   const p=new URLSearchParams(location.search);
